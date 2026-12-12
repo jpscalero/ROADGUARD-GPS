@@ -1,0 +1,121 @@
+name: ROADGUARD GPS CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  python-and-node-checks:
+    name: Python, Node & OpenAPI Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify prototype JS syntax and Node contract/roadmap tests
+        run: |
+          if [ -f prototype/app.js ]; then
+            node --check prototype/app.js
+          fi
+          node --test tests/test_prototype_and_contracts.mjs tests/test_full_roadmap_structure.mjs
+          if [ -f package.json ]; then
+            npm ci
+            npm test --if-present
+          fi
+
+      - name: Run Python backend & spatial corridor unittest suite
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml pytest
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Validate OpenAPI 3.1 YAML syntax
+        run: |
+          python -c "import yaml; data = yaml.safe_load(open('docs/api/openapi.yaml', encoding='utf-8')); assert 'openapi' in data and 'paths' in data; print('openapi.yaml válido:', data['openapi'])"
+
+  android-build-and-test:
+    name: Android Core, ROAD AI & Debug APK Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run core-navigation, road-ai, watchdog unit tests and assembleDebug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :core-navigation:test :road-ai:testDebugUnitTest :watchdog:testDebugUnitTest :app:assembleDebug --stacktrace
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-reports
+          path: |
+            android/core-navigation/build/reports/tests/
+            android/road-ai/build/reports/tests/
+            android/watchdog/build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: roadguard-gps-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  ios-swift-verification:
+    name: iOS Swift Package & Syntax Verification (Fase 6)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Swift package and iOS source syntax
+        run: |
+          if [ ! -d ios ]; then
+            echo "Directorio ios/ pendiente; omitiendo validación."
+            exit 0
+          fi
+          if [ -f ios/Package.swift ]; then
+            (
+              cd ios
+              swift package dump-package > /dev/null
+              swift build
+              if find Tests -name "*.swift" -type f | grep -q .; then
+                swift test
+              else
+                echo "Sin tests Swift añadidos en Tests/ todavía."
+              fi
+            )
+          fi
+          if [ -d ios/RoadGuardApp ] && find ios/RoadGuardApp -name "*.swift" -type f | grep -q .; then
+            if xcrun --sdk iphoneos --show-sdk-path > /dev/null 2>&1; then
+              SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+              find ios/RoadGuardApp -name "*.swift" -print0 | xargs -0 -I {} xcrun --sdk iphoneos swiftc -parse -sdk "$SDK_PATH" -target arm64-apple-ios16.0 {}
+            else
+              find ios/RoadGuardApp -name "*.swift" -print0 | xargs -0 -I {} swiftc -parse {}
+            fi
+          fi

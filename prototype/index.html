@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROADGUARD GPS — Prototipo Interactivo (Mercado España)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-root" id="appRoot">
+    <!-- Banner permanente obligatorio de transparencia y normativa -->
+    <header class="safety-banner" role="banner" aria-label="Aviso legal y de simulación">
+      <div class="safety-banner__left">
+        <span class="proto-pill" id="protoBannerBadge" aria-label="Estado de demostración">SIMULACIÓN DE PROTOTIPO · Datos ficticios</span>
+        <span class="legal-notice" id="legalBannerNotice">Las señales físicas y las indicaciones de los agentes prevalecen siempre (art. 18 RGC).</span>
+      </div>
+      <div class="safety-banner__controls">
+        <label class="top-control" title="Etiqueta demostrativa de idioma">
+          <span class="top-control__label">Idioma (demo)</span>
+          <select id="globalLangSelect" aria-label="Idioma de demostración">
+            <option value="es-ES">es-ES</option>
+            <option value="en">en</option>
+            <option value="ca">ca</option>
+            <option value="eu">eu</option>
+            <option value="gl">gl</option>
+          </select>
+        </label>
+
+        <label class="top-control">
+          <span class="top-control__label">Perfil</span>
+          <select id="globalProfileSelect" aria-label="Perfil de conducción">
+            <option value="urbano">Urbano</option>
+            <option value="convencional">Convencional</option>
+            <option value="autovia">Autovía</option>
+            <option value="autopista">Autopista</option>
+            <option value="nocturno">Nocturno</option>
+            <option value="personalizado">Personalizado</option>
+          </select>
+        </label>
+
+        <button type="button" id="themeToggleBtn" class="chip-btn" aria-pressed="false">
+          <span class="chip-btn__dot" aria-hidden="true"></span>
+          <span id="themeToggleLabel">Modo Oscuro</span>
+        </button>
+
+        <button type="button" id="offlineToggleBtn" class="chip-btn" aria-pressed="false">
+          <span id="offlineToggleLabel">En línea</span>
+        </button>
+
+        <div id="art18StatusPill" class="art18-pill art18-pill--parked" role="status" aria-live="polite">
+          Estacionado (0 km/h)
+        </div>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <!-- Navegación lateral / móvil -->
+      <nav class="side-nav" aria-label="Navegación principal del prototipo">
+        <div class="brand-lockup">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32">
+              <polygon points="18,2 33,10 33,26 18,34 3,26 3,10" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M18 8 L25 25 L18 21 L11 25 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ROADGUARD</div>
+            <div class="brand-sub">GPS · ESPAÑA DGT</div>
+          </div>
+        </div>
+
+        <ul class="nav-list" id="navList" role="tablist" aria-orientation="vertical">
+          <li><button type="button" class="nav-item is-active" data-view="home" role="tab" aria-selected="true">Inicio</button></li>
+          <li><button type="button" class="nav-item" data-view="hud" role="tab" aria-selected="false">Navegación HUD</button></li>
+          <li><button type="button" class="nav-item" data-view="routes" role="tab" aria-selected="false">Comparador Rutas</button></li>
+          <li><button type="button" class="nav-item" data-view="radars" role="tab" aria-selected="false">Radares y Cámaras</button></li>
+          <li><button type="button" class="nav-item" data-view="signals" role="tab" aria-selected="false">Señalización + PREDICT</button></li>
+          <li><button type="button" class="nav-item" data-view="roadai" role="tab" aria-selected="false">ROAD AI (Conceptual)</button></li>
+          <li><button type="button" class="nav-item" data-view="community" role="tab" aria-selected="false">Comunidad / Reportes</button></li>
+          <li><button type="button" class="nav-item" data-view="stats" role="tab" aria-selected="false">Estadísticas</button></li>
+          <li><button type="button" class="nav-item" data-view="vehicles" role="tab" aria-selected="false">Vehículos y ZBE</button></li>
+          <li><button type="button" class="nav-item" data-view="offline" role="tab" aria-selected="false">Mapas Offline</button></li>
+          <li><button type="button" class="nav-item" data-view="settings" role="tab" aria-selected="false">Personalización</button></li>
+          <li><button type="button" class="nav-item" data-view="privacy" role="tab" aria-selected="false">Privacidad</button></li>
+        </ul>
+
+        <div class="nav-footer-card">
+          <div class="nav-footer-card__title">Estado activo</div>
+          <div id="sidebarVehicleSummary" class="nav-footer-card__line">Turismo · Etiqueta ECO</div>
+          <div id="sidebarMarginSummary" class="nav-footer-card__line">Margen aviso: +5 km/h</div>
+          <div id="sidebarSyncSummary" class="nav-footer-card__line">Base DGT simulada · 2026</div>
+        </div>
+      </nav>
+
+      <!-- Área principal de vistas -->
+      <main class="main-stage" id="mainStage" tabindex="-1">
+        <!-- VISTA 1: INICIO -->
+        <section class="view-panel is-active" id="view-home" aria-label="Pantalla de Inicio">
+          <div class="view-header">
+            <div>
+              <h1 id="homeHeadline">Inicio · Copiloto Técnico ROADGUARD</h1>
+              <p class="subtitle" id="homeSubtitle">Planifica tu ruta con transparencia de confianza, compatibilidad ZBE y cero distracciones.</p>
+            </div>
+            <button type="button" class="btn-primary btn-drive-lg" id="homeStartHudBtn">
+              Iniciar Simulación en HUD
+            </button>
+          </div>
+
+          <div class="grid-3">
+            <article class="card">
+              <div class="card__eyebrow">Vehículo activo y ZBE</div>
+              <div class="card__value" id="homeVehicleName">Turismo Híbrido</div>
+              <div class="badge-row" id="homeVehicleBadges"></div>
+              <p class="card__desc">Evaluación automática de acceso a Zonas de Bajas Emisiones (R-120) en todas las rutas.</p>
+              <button type="button" class="btn-secondary" data-goto="vehicles">Cambiar vehículo</button>
+            </article>
+
+            <article class="card">
+              <div class="card__eyebrow">Perfil y Personalización</div>
+              <div class="card__value" id="homeProfileName">Urbano</div>
+              <div class="badge-row">
+                <span class="conf-badge conf-badge--confirmed">Confirmado</span>
+                <span class="meta-chip" id="homeMarginChip">Margen: +5 km/h</span>
+              </div>
+              <p class="card__desc" id="homeProfileDesc">Prioriza pasos de peatones, semáforos, foto-rojo y ZBE a distancia corta.</p>
+              <button type="button" class="btn-secondary" data-goto="settings">Ajustar distancias y márgenes</button>
+            </article>
+
+            <article class="card">
+              <div class="card__eyebrow">Cobertura Cartográfica</div>
+              <div class="card__value" id="homeOfflineSummary">2 provincias descargadas</div>
+              <div class="badge-row" id="homeConnectivityBadge"></div>
+              <p class="card__desc">Navegación y radares fijos operativos incluso en túneles o zonas sin cobertura móvil.</p>
+              <button type="button" class="btn-secondary" data-goto="offline">Gestionar mapas offline</button>
+            </article>
+          </div>
+
+          <section class="card">
+            <div class="section-title-row">
+              <h2>Accesos rápidos 1-toque (Favoritos)</h2>
+              <span class="conf-badge conf-badge--confirmed">Datos simulados</span>
+            </div>
+            <div class="quick-dest-grid">
+              <button type="button" class="dest-tile" data-action="load-demo-hud">
+                <span class="dest-tile__tag">Ruta Demo Completa</span>
+                <strong>Madrid Centro (Urbano) → Glorieta → Autovía A-6</strong>
+                <span class="dest-tile__meta">18,4 km · 22 min · Incluye STOP, Ceda, Peatones, Cámara, Límite --, Fijo y Tramo</span>
+              </button>
+              <button type="button" class="dest-tile" data-goto="routes">
+                <span class="dest-tile__tag">Trabajo · ZBE</span>
+                <strong>P.º de la Castellana, 120 (Comparar 3 rutas)</strong>
+                <span class="dest-tile__meta">Evaluar peajes, radares y etiqueta ZBE</span>
+              </button>
+              <button type="button" class="dest-tile" data-goto="signals">
+                <span class="dest-tile__tag">Inteligencia Vial</span>
+                <strong>Catálogo DGT + ROADGUARD PREDICT</strong>
+                <span class="dest-tile__meta">Inspecciona señales mapeadas y predicciones inferidas</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-title-row">
+              <h2>Cobertura de las 18 pantallas (Parte 17.2)</h2>
+              <span class="meta-chip">Prototipo interactivo + Arquitectura completa</span>
+            </div>
+            <p class="card__desc">
+              Las 12 áreas operativas principales son navegables desde la barra lateral. Las vistas complementarias de soporte
+              (<strong>Búsqueda</strong>, <strong>Peligros</strong>, <strong>Historial</strong>, <strong>Favoritos</strong>, <strong>Cuenta</strong>, <strong>Suscripciones</strong> y <strong>Ayuda DGT</strong>)
+              están integradas mediante módulos de acceso rápido y detalladas íntegramente en <code>docs/09_prototipo_pantallas.md</code>.
+            </p>
+            <div class="support-pills">
+              <button type="button" class="chip-btn" data-modal="carplay">Vista coche: Android Auto / CarPlay (Limitaciones)</button>
+              <button type="button" class="chip-btn" data-modal="help">Abrir Ayuda y Leyenda DGT (P-18)</button>
+              <button type="button" class="chip-btn" data-modal="history">Ver Historial simulado (P-10)</button>
+              <button type="button" class="chip-btn" data-modal="plans">Ver Suscripciones transparentes (P-17)</button>
+              <button type="button" class="chip-btn" data-modal="account">Estado de Cuenta local (P-16)</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- VISTA 2: NAVEGACIÓN HUD -->
+        <section class="view-panel" id="view-hud" aria-label="Navegación HUD Interactiva">
+          <div class="hud-layout">
+            <!-- Columna Mapa Vectorial + Simulador -->
+            <div class="hud-map-col">
+              <div class="hud-maneuver-card" id="hudManeuverCard" aria-live="polite">
+                <div class="hud-maneuver__arrow" id="hudManeuverArrow"></div>
+                <div class="hud-maneuver__text">
+                  <div class="hud-maneuver__dist tabular" id="hudManeuverDist">240 m</div>
+                  <div class="hud-maneuver__street" id="hudManeuverStreet">Av. Puerta de Hierro · Mantente en carril derecho</div>
+                </div>
+                <div class="hud-lanes" id="hudLanes" aria-label="Guía de carriles">
+                  <span class="lane-box">↑</span>
+                  <span class="lane-box is-active">↗</span>
+                </div>
+              </div>
+
+              <div class="map-viewport-wrap">
+                <canvas id="routeMapCanvas" width="840" height="460" aria-label="Mapa vectorial simulado de la ruta"></canvas>
+
+                <!-- Controles táctiles del mapa (>=56px) -->
+                <div class="map-floating-controls">
+                  <button type="button" class="map-fab" id="mapZoomInBtn" aria-label="Acercar mapa" title="Acercar">+</button>
+                  <button type="button" class="map-fab" id="mapZoomOutBtn" aria-label="Alejar mapa" title="Alejar">−</button>
+                  <button type="button" class="map-fab" id="mapRecenterBtn" aria-label="Centrar en vehículo" title="Centrar">◎</button>
+                </div>
+
+                <!-- Overlay discreto de estado offline / sim -->
+                <div class="map-status-overlay">
+                  <span class="map-tag" id="mapStatusTag">MAPA VECTORIAL SIMULADO · SEGUIMIENTO ACTIVO</span>
+                  <span class="map-tag map-tag--offline is-hidden" id="mapOfflineTag">MODO OFFLINE · MAPA LOCAL ACTIVO</span>
+                </div>
+
+                <!-- Tooltip al pulsar hito en el mapa -->
+                <div class="map-inspector is-hidden" id="mapInspector" role="dialog" aria-label="Detalle del punto seleccionado">
+                  <div id="mapInspectorBody"></div>
+                  <button type="button" class="btn-secondary btn-sm" id="closeInspectorBtn">Cerrar</button>
+                </div>
+              </div>
+
+              <!-- Subtítulo de Voz TTS / Simulada -->
+              <div class="voice-subtitle" id="voiceSubtitleBar" role="status" aria-live="polite">
+                <span class="voice-subtitle__badge" id="voiceLevelBadge">VOZ DGT</span>
+                <span class="voice-subtitle__text" id="voiceSubtitleText">Pulsa Reproducir o Siguiente para iniciar la ruta paso a paso.</span>
+              </div>
+
+              <!-- Botonera gigante de conducción (>= 64px) -->
+              <div class="hud-quick-actions" aria-label="Acciones rápidas de conducción">
+                <button type="button" class="drive-btn drive-btn--danger" id="hudQuickReportBtn">
+                  <span class="drive-btn__icon" aria-hidden="true">⚠</span>
+                  <span>Reportar peligro</span>
+                </button>
+                <button type="button" class="drive-btn" id="hudMuteVoiceBtn" aria-pressed="false">
+                  <span class="drive-btn__icon" aria-hidden="true">🔊</span>
+                  <span id="hudMuteVoiceLabel">Silenciar voz</span>
+                </button>
+                <button type="button" class="drive-btn drive-btn--confirm" id="hudConfirmAlertBtn">
+                  <span class="drive-btn__icon" aria-hidden="true">✓</span>
+                  <span id="hudConfirmLabel">Sigue ahí</span>
+                </button>
+                <button type="button" class="drive-btn" id="hudDismissAlertBtn">
+                  <span class="drive-btn__icon" aria-hidden="true">✕</span>
+                  <span>Ya no está</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Columna Telemetría, Límite R-301 y Pila de Alertas -->
+            <aside class="hud-telemetry-col" aria-label="Velocímetro y alertas jerárquicas">
+              <div class="speed-cluster" id="speedCluster">
+                <div class="speed-box">
+                  <div class="speed-value tabular" id="hudSpeedValue">0</div>
+                  <div class="speed-unit" id="hudSpeedUnit">km/h</div>
+                  <div class="speed-delta" id="hudSpeedDelta">Estacionado</div>
+                </div>
+
+                <div class="limit-box">
+                  <div class="limit-sign-slot" id="hudLimitSignSlot"></div>
+                  <div id="hudLimitConfidence" class="conf-badge conf-badge--confirmed">Confirmado</div>
+                  <div class="limit-margin-note" id="hudMarginNote">Margen aviso: +5 km/h</div>
+                </div>
+              </div>
+
+              <!-- Barra Radar de Tramo (visible solo dentro de tramo controlado) -->
+              <div class="tramo-card is-hidden" id="hudTramoCard">
+                <div class="tramo-card__head">
+                  <strong>RADAR DE TRAMO ACTIVO</strong>
+                  <span class="conf-badge conf-badge--confirmed">Confirmado</span>
+                </div>
+                <div class="tramo-card__metrics">
+                  <span>Vel. media: <strong class="tabular" id="tramoAvgSpeed">96</strong> / <span id="tramoLimitVal">100</span> km/h</span>
+                  <span class="tabular" id="tramoRemaining">Restan 1,2 km</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="tramoProgressFill" style="width: 40%;"></div>
+                </div>
+              </div>
+
+              <!-- Pila de Alertas (Máximo 2 simultáneas según sistema de diseño) -->
+              <div class="alerts-stack-header">
+                <h2>Alertas activas (máx. 2)</h2>
+                <span class="meta-chip" id="hudActiveRouteChip">Ruta Demo Madrid → A-6</span>
+              </div>
+              <div class="alerts-stack" id="hudAlertsStack" aria-live="assertive"></div>
+
+              <!-- Widget opcional PREDICT -->
+              <div class="predict-mini-card" id="hudPredictWidget">
+                <div class="predict-mini-card__top">
+                  <span class="conf-badge conf-badge--inferred">Inferido · ROADGUARD PREDICT</span>
+                  <span class="meta-chip" id="hudPredictProb">Prob. 78%</span>
+                </div>
+                <div class="predict-mini-card__text" id="hudPredictText">
+                  Tramo urbano con densidad peatonal media; atención a pasos de peatones S-13.
+                </div>
+              </div>
+
+              <!-- Panel OBD-II de solo lectura (Modo Demo) -->
+              <div class="obd-demo-card" id="hudObdCard" aria-label="Telemetría OBD-II de solo lectura en modo demo">
+                <div class="obd-demo-card__head">
+                  <strong>OBD-II · Solo lectura (Modo Demo)</strong>
+                  <span class="meta-chip">Sin escritura CAN</span>
+                </div>
+                <div class="obd-metrics-grid">
+                  <div>RPM: <strong class="tabular" id="obdRpmVal">820</strong></div>
+                  <div>Temp. motor: <strong class="tabular" id="obdTempVal">88 °C</strong></div>
+                  <div>Batería 12V: <strong class="tabular" id="obdVoltVal">14,1 V</strong></div>
+                  <div>Consumo est.: <strong class="tabular" id="obdFuelVal">0,6 L/h</strong></div>
+                </div>
+              </div>
+
+              <button type="button" class="btn-secondary btn-sm" data-modal="carplay">
+                Vista previa Android Auto / CarPlay (Limitaciones)
+              </button>
+            </aside>
+          </div>
+
+          <!-- Simulador Paso a Paso -->
+          <section class="sim-dock" aria-label="Controles del simulador de ruta">
+            <div class="sim-dock__controls">
+              <button type="button" class="btn-primary" id="simPlayPauseBtn">▶ Reproducir ruta</button>
+              <button type="button" class="btn-secondary" id="simPrevBtn">⏮ Anterior</button>
+              <button type="button" class="btn-secondary" id="simNextBtn">Siguiente ⏭</button>
+              <button type="button" class="btn-secondary" id="simResetBtn">↺ Reiniciar</button>
+
+              <label class="sim-inline-ctrl">
+                <span>Velocidad sim:</span>
+                <select id="simSpeedMult" aria-label="Velocidad de reproducción">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                </select>
+              </label>
+
+              <label class="sim-inline-ctrl sim-slider-ctrl">
+                <span>Velocidad vehículo: <strong class="tabular" id="manualSpeedReadout">0</strong> km/h</span>
+                <input type="range" id="manualSpeedSlider" min="0" max="145" step="1" value="0" aria-label="Velocidad simulada del vehículo" />
+              </label>
+            </div>
+
+            <div class="sim-timeline" id="simTimeline" aria-label="Hitos de la ruta simulada"></div>
+          </section>
+        </section>
+
+        <!-- VISTA 3: COMPARADOR DE RUTAS -->
+        <section class="view-panel" id="view-routes" aria-label="Comparador de Rutas">
+          <div class="view-header">
+            <div>
+              <h1>Comparador de Rutas (P-04)</h1>
+              <p class="subtitle">Compara hasta 3 alternativas con costes, radares, ZBE según tu vehículo activo y nivel de confianza.</p>
+            </div>
+            <div class="badge-row">
+              <span class="conf-badge conf-badge--confirmed">Datos simulados</span>
+              <span class="meta-chip" id="routesVehicleChip">Vehículo: Turismo ECO</span>
+            </div>
+          </div>
+
+          <div id="routesArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div class="routes-grid" id="routesGrid"></div>
+        </section>
+
+        <!-- VISTA 4: RADARES Y CÁMARAS -->
+        <section class="view-panel" id="view-radars" aria-label="Radares y Cámaras de Tráfico">
+          <div class="view-header">
+            <div>
+              <h1>Radares vs. Cámaras de Tráfico (P-05)</h1>
+              <p class="subtitle">Diferenciación visual estricta para evitar frenazos innecesarios ante cámaras CCTV que no miden velocidad.</p>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="radarFilterBar" role="group" aria-label="Filtrar dispositivos de control">
+            <button type="button" class="filter-chip is-active" data-radar-filter="all">Todos</button>
+            <button type="button" class="filter-chip" data-radar-filter="fixed">Radar fijo</button>
+            <button type="button" class="filter-chip" data-radar-filter="tramo">Radar de tramo</button>
+            <button type="button" class="filter-chip" data-radar-filter="fotorojo">Foto-rojo (semáforo)</button>
+            <button type="button" class="filter-chip" data-radar-filter="mobile">Radar móvil (Pendiente)</button>
+            <button type="button" class="filter-chip" data-radar-filter="camera">Cámara de tráfico (No radar)</button>
+          </div>
+
+          <div class="cards-list-grid" id="radarsGrid"></div>
+        </section>
+
+        <!-- VISTA 5: SEÑALIZACIÓN + ROADGUARD PREDICT -->
+        <section class="view-panel" id="view-signals" aria-label="Traffic Sign Intelligence y ROADGUARD PREDICT">
+          <div class="view-header">
+            <div>
+              <h1>Traffic Sign Intelligence + ROADGUARD PREDICT (P-06)</h1>
+              <p class="subtitle">Separación estricta entre señalización física mapeada y predicciones estadísticas inferidas.</p>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <section class="card">
+              <div class="section-title-row">
+                <h2>Señales en el corredor actual</h2>
+                <span class="conf-badge conf-badge--confirmed">Cartografía + DGT</span>
+              </div>
+              <div id="signalsCatalogList" class="signal-rows"></div>
+            </section>
+
+            <section class="card">
+              <div class="section-title-row">
+                <h2>ROADGUARD PREDICT</h2>
+                <span class="conf-badge conf-badge--inferred">Inferido · Modelo predictivo</span>
+              </div>
+              <p class="card__desc">
+                Las predicciones nunca sustituyen a la señalización física ni generan multas visuales; advierten contextos probables por franja horaria y geometría vial.
+              </p>
+              <div id="predictList" class="signal-rows"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- VISTA 6: ROAD AI CONCEPTUAL -->
+        <section class="view-panel" id="view-roadai" aria-label="ROAD AI Visión Local y Copiloto Conceptual">
+          <div class="view-header">
+            <div>
+              <h1>ROAD AI · Visión en Dispositivo y Copiloto (Conceptual)</h1>
+              <p class="subtitle">Detección local simulada de señales temporales (LiteRT, 0 bytes subidos) y consultas manos libres diferenciando datos confirmados de inferencias.</p>
+            </div>
+            <span class="conf-badge conf-badge--inferred">Fase 5 conceptual · 100% procesado local</span>
+          </div>
+
+          <div id="roadAiArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div class="split-2">
+            <section class="card">
+              <div class="section-title-row">
+                <h2>Simulador de Visión Local (LiteRT)</h2>
+                <span class="conf-badge conf-badge--confirmed">0 bytes vídeo subidos</span>
+              </div>
+              <p class="card__desc">
+                Simula la lectura óptica desde el soporte seguro en parabrisas y la fusión con el mapa base (regla de conflicto RV-05).
+              </p>
+              <div class="btn-row">
+                <button type="button" class="btn-secondary btn-sm" id="simVisionWorkBtn">Detectar Obras P-18 + R-301 (60)</button>
+                <button type="button" class="btn-secondary btn-sm" id="simVisionThermalBtn">Simular límite térmico SoC</button>
+                <button type="button" class="btn-secondary btn-sm" id="simVisionResetBtn">Restablecer sensor</button>
+              </div>
+              <div id="roadAiVisionBox" class="signal-rows" style="margin-top:8px;"></div>
+            </section>
+
+            <section class="card">
+              <h2>Consultas conceptuales por voz / texto</h2>
+              <div class="roadai-prompts">
+                <span class="meta-chip">Consultas rápidas por voz simulada:</span>
+                <button type="button" class="chip-btn" data-ai-prompt="zbe">«¿Puedo entrar en la ZBE Centro con mi vehículo?»</button>
+                <button type="button" class="chip-btn" data-ai-prompt="camera">«¿La cámara de la glorieta es un radar de velocidad?»</button>
+                <button type="button" class="chip-btn" data-ai-prompt="unknown">«¿Qué significa límite desconocido (--) en el enlace?»</button>
+                <button type="button" class="chip-btn" data-ai-prompt="summary">«Resume los riesgos del tramo siguiente»</button>
+              </div>
+
+              <form id="roadAiForm" class="roadai-form">
+                <input type="text" id="roadAiInput" placeholder="Escribe una consulta en parado (bloqueado > 5 km/h según art. 18 RGC)..." aria-label="Consulta a ROAD AI" />
+                <button type="submit" class="btn-primary" id="roadAiSubmitBtn">Consultar</button>
+              </form>
+
+              <div class="roadai-thread" id="roadAiThread" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- VISTA 7: COMUNIDAD / REPORTES -->
+        <section class="view-panel" id="view-community" aria-label="Comunidad y Reportes Colaborativos">
+          <div class="view-header">
+            <div>
+              <h1>Comunidad y Peligros (P-07 / P-08)</h1>
+              <p class="subtitle">Reportes validados por consenso sin gamificación distractora. Los reportes nuevos nacen como Pendiente.</p>
+            </div>
+          </div>
+
+          <div id="communityArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div class="split-2">
+            <section class="card">
+              <h2>Reportes activos en el corredor</h2>
+              <div id="communityReportsList" class="signal-rows"></div>
+            </section>
+
+            <section class="card">
+              <h2>Emitir nuevo reporte</h2>
+              <p class="card__desc">En marcha solo se permiten los 4 botones rápidos de un toque o comando de voz; el formulario detallado requiere vehículo estacionado.</p>
+
+              <div class="quick-report-grid">
+                <button type="button" class="drive-btn drive-btn--danger" data-quick-report="Vehículo detenido en arcén">⚠ Vehículo detenido</button>
+                <button type="button" class="drive-btn" data-quick-report="Obras o carril estrechado">🚧 Obras</button>
+                <button type="button" class="drive-btn" data-quick-report="Niebla densa / baja visibilidad">🌫 Niebla / Lluvia</button>
+                <button type="button" class="drive-btn" data-quick-report="Posible radar móvil">📡 Posible radar</button>
+              </div>
+
+              <form id="communityDetailedForm" class="stacked-form">
+                <label>
+                  <span>Tipo de incidencia</span>
+                  <select id="reportTypeSelect">
+                    <option value="Vehículo detenido en arcén">Vehículo detenido en arcén (Nivel 1)</option>
+                    <option value="Obstáculo en calzada">Obstáculo en calzada (Nivel 1)</option>
+                    <option value="Obras provisionales">Obras provisionales P-18 (Nivel 2)</option>
+                    <option value="Posible radar móvil">Posible radar móvil (Nivel 3)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Ubicación aproximada</span>
+                  <input type="text" id="reportLocInput" value="A-6 km 12, sentido A Coruña" />
+                </label>
+                <button type="submit" class="btn-primary" id="reportSubmitBtn">Publicar reporte (Estado: Pendiente)</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <!-- VISTA 8: ESTADÍSTICAS -->
+        <section class="view-panel" id="view-stats" aria-label="Estadísticas de conducción">
+          <div class="view-header">
+            <div>
+              <h1>Estadísticas de Conducción (P-09)</h1>
+              <p class="subtitle">Datos procesados localmente en el dispositivo. Los tramos de límite desconocido no penalizan el cumplimiento.</p>
+            </div>
+            <span class="conf-badge conf-badge--inferred">Datos simulados para demostración</span>
+          </div>
+
+          <div id="statsArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div id="statsContent">
+            <div class="grid-3">
+              <article class="card">
+                <div class="card__eyebrow">Distancia últimos 30 días</div>
+                <div class="card__value tabular">1.284 km</div>
+                <p class="card__desc">28 trayectos · 19 h 40 min en ruta</p>
+              </article>
+              <article class="card">
+                <div class="card__eyebrow">Cumplimiento en límites conocidos</div>
+                <div class="card__value tabular" style="color: var(--status-confirmed);">96,4%</div>
+                <p class="card__desc">Excluidos 42 km de tramos con Límite desconocido</p>
+              </article>
+              <article class="card">
+                <div class="card__eyebrow">Alertas críticas anticipadas</div>
+                <div class="card__value tabular">37</div>
+                <p class="card__desc">14 STOP/Ceda · 11 pasos peatones · 12 peligros</p>
+              </article>
+            </div>
+
+            <div class="card">
+              <h2>Distribución por tipo de vía (SVG vectorial)</h2>
+              <div id="statsChartMount"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 9: VEHÍCULOS -->
+        <section class="view-panel" id="view-vehicles" aria-label="Gestión de Vehículos y ZBE">
+          <div class="view-header">
+            <div>
+              <h1>Vehículos y Etiqueta Ambiental DGT (P-13)</h1>
+              <p class="subtitle">Selecciona tu vehículo para ajustar velocidades legales, dimensiones y permisos automáticos de ZBE.</p>
+            </div>
+          </div>
+
+          <div id="vehiclesArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div id="vehiclesContent">
+            <div class="cards-list-grid" id="vehiclesGrid"></div>
+
+            <section class="card" style="margin-top: 16px;">
+              <h2>Añadir vehículo (simulado en local)</h2>
+              <form id="addVehicleForm" class="inline-form">
+                <input type="text" id="newVehName" placeholder="Ej.: Furgoneta Camper 2,8m" required />
+                <select id="newVehType">
+                  <option value="Turismo">Turismo</option>
+                  <option value="Motocicleta">Motocicleta</option>
+                  <option value="Furgoneta">Furgoneta / Camper</option>
+                  <option value="Camión > 3,5t">Camión &gt; 3,5 t</option>
+                </select>
+                <select id="newVehSticker">
+                  <option value="0">Etiqueta 0 Emisiones</option>
+                  <option value="ECO">Etiqueta ECO</option>
+                  <option value="C">Etiqueta C</option>
+                  <option value="B">Etiqueta B</option>
+                  <option value="SIN">Sin distintivo</option>
+                </select>
+                <button type="submit" class="btn-primary">Guardar vehículo</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <!-- VISTA 10: MAPAS OFFLINE -->
+        <section class="view-panel" id="view-offline" aria-label="Mapas Offline de España">
+          <div class="view-header">
+            <div>
+              <h1>Mapas Offline por Comunidades (P-12)</h1>
+              <p class="subtitle">Descarga cartografía local, radares fijos, señales DGT y perímetros ZBE para viajar sin cobertura móvil.</p>
+            </div>
+            <div class="storage-pill" id="offlineStoragePill">Almacenamiento offline usado: 1,42 GB / 8,0 GB</div>
+          </div>
+
+          <div id="offlineArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div id="offlineContent">
+            <div class="cards-list-grid" id="offlineRegionsGrid"></div>
+          </div>
+        </section>
+
+        <!-- VISTA 11: CENTRO DE PERSONALIZACIÓN GRANULAR -->
+        <section class="view-panel" id="view-settings" aria-label="Centro de Personalización Granular">
+          <div class="view-header">
+            <div>
+              <h1>Centro de Personalización Granular (P-14)</h1>
+              <p class="subtitle">Configura perfil de vía, distancia exacta por categoría (100–2000 m o Auto), márgenes de aviso y accesibilidad.</p>
+            </div>
+          </div>
+
+          <div id="settingsArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div id="settingsContent">
+            <section class="card">
+              <h2>1. Perfiles de conducción</h2>
+              <div class="profile-pills" id="settingsProfilePills"></div>
+            </section>
+
+            <section class="card">
+              <h2>2. Margen de aviso de velocidad y opciones de accesibilidad</h2>
+              <div class="settings-top-grid">
+                <div>
+                  <div class="field-label">Margen de tolerancia acústica/visual sobre el límite R-301</div>
+                  <div class="margin-pills" id="marginPills"></div>
+                  <p class="card__desc" style="margin-top:8px;">
+                    El disco R-301 siempre muestra el límite legal exacto. Este margen controla cuándo se dispara la alerta de exceso en el HUD.
+                  </p>
+                </div>
+
+                <div class="toggle-stack">
+                  <label class="switch-row">
+                    <span>Paleta daltónica de alto contraste</span>
+                    <input type="checkbox" id="optColorblind" />
+                  </label>
+                  <label class="switch-row">
+                    <span>Locución real Web Speech API (es-ES)</span>
+                    <input type="checkbox" id="optRealVoice" />
+                  </label>
+                  <label class="switch-row">
+                    <span>Mostrar widget ROADGUARD PREDICT en HUD</span>
+                    <input type="checkbox" id="optShowPredict" checked />
+                  </label>
+                  <label class="switch-row">
+                    <span>Pulso visual háptico en alertas Nivel 1</span>
+                    <input type="checkbox" id="optHapticVisual" checked />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <h2>3. Alertas por categoría y distancia de anticipación</h2>
+              <div class="table-wrap">
+                <table class="config-table">
+                  <thead>
+                    <tr>
+                      <th>Categoría de alerta</th>
+                      <th>Activa</th>
+                      <th>Distancia de aviso</th>
+                      <th>Modo de audio</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categorySettingsBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- VISTA 12: PRIVACIDAD -->
+        <section class="view-panel" id="view-privacy" aria-label="Centro de Privacidad">
+          <div class="view-header">
+            <div>
+              <h1>Privacidad y Soberanía del Dato (P-15)</h1>
+              <p class="subtitle">Navegación completamente funcional sin registro obligatorio y control transparente bajo RGPD / LOPDGDD.</p>
+            </div>
+          </div>
+
+          <div id="privacyArt18Notice" class="art18-banner is-hidden"></div>
+
+          <div id="privacyContent">
+            <div class="split-2">
+              <section class="card toggle-stack">
+                <h2>Controles de privacidad</h2>
+                <label class="switch-row">
+                  <span><strong>Modo local sin cuenta:</strong> no enviar historial a servidores</span>
+                  <input type="checkbox" id="privLocalOnly" checked />
+                </label>
+                <label class="switch-row">
+                  <span><strong>Historial efímero:</strong> borrar trayecto automáticamente al finalizar</span>
+                  <input type="checkbox" id="privEphemeral" />
+                </label>
+                <label class="switch-row">
+                  <span><strong>Telemetría anónima (Opt-in):</strong> desactivada por defecto</span>
+                  <input type="checkbox" id="privTelemetry" />
+                </label>
+                <label class="switch-row">
+                  <span><strong>Recorte de privacidad (±300 m):</strong> ocultar origen y destino exactos</span>
+                  <input type="checkbox" id="privFuzzing" checked />
+                </label>
+              </section>
+
+              <section class="card">
+                <h2>Permisos y exportación</h2>
+                <ul class="perm-list">
+                  <li><strong>Ubicación GPS:</strong> solo durante navegación activa o copiloto libre.</li>
+                  <li><strong>Micrófono:</strong> solo tras pulsación explícita para búsqueda o reporte por voz.</li>
+                  <li><strong>Bluetooth:</strong> opcional para detectar tu vehículo automáticamente al subir.</li>
+                </ul>
+                <div class="btn-row" style="margin-top: 14px;">
+                  <button type="button" class="btn-secondary" id="exportPrivacyJsonBtn">Ver exportación JSON simulada</button>
+                  <button type="button" class="btn-secondary" id="resetProtoStateBtn">Restablecer prototipo</button>
+                </div>
+                <pre class="json-preview is-hidden" id="privacyJsonPreview"></pre>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal de vistas complementarias (Ayuda DGT, Historial, Planes, Cuenta) -->
+    <div class="modal-backdrop is-hidden" id="supportModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+      <div class="modal-card">
+        <div class="modal-card__head">
+          <h2 id="supportModalTitle">Detalle</h2>
+          <button type="button" class="btn-secondary btn-sm" id="closeSupportModalBtn" aria-label="Cerrar ventana">Cerrar</button>
+        </div>
+        <div class="modal-card__body" id="supportModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

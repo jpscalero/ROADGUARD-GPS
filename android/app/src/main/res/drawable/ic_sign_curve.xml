@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Triángulo de peligro P-13a Curva peligrosa -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,7 L58,54 L6,54 Z"
+        android:strokeColor="#DC2626"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.5" />
+    <!-- Trazado de curva y punta de flecha -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,48 L24,38 C24,32 29,29 36,28 L41,28"
+        android:strokeColor="#0F172A"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M37,22 L46,28 L37,34 Z" />
+</vector>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Triángulo peligro P-3 Semáforo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,7 L58,54 L6,54 Z"
+        android:strokeColor="#DC2626"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.5" />
+    <!-- Cuerpo del semáforo -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M27,22 L37,22 C38.1,22 39,22.9 39,24 L39,45 C39,46.1 38.1,47 37,47 L27,47 C25.9,47 25,46.1 25,45 L25,24 C25,22.9 25.9,22 27,22 Z" />
+    <!-- Luz roja -->
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M32,24 A3,3 0 1,1 31.99,24 Z" />
+    <!-- Luz ámbar -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M32,31.5 A3,3 0 1,1 31.99,31.5 Z" />
+    <!-- Luz verde -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M32,39 A3,3 0 1,1 31.99,39 Z" />
+</vector>

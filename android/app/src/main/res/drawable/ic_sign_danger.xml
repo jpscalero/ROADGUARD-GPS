@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Triángulo de peligro P-50 DGT -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,7 L58,54 L6,54 Z"
+        android:strokeColor="#DC2626"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.5" />
+    <!-- Signo de exclamación -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M30,22 L34,22 L33.5,39 L30.5,39 Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M32,42.5 A2.5,2.5 0 1,1 31.99,42.5 Z" />
+</vector>

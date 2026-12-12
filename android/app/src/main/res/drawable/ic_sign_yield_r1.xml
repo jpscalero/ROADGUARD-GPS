@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Triángulo invertido R-1 Ceda el paso -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M5,10 L59,10 L32,57 Z"
+        android:strokeColor="#DC2626"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.5" />
+</vector>

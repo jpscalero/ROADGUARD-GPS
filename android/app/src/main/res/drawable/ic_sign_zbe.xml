@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Disco reglamentario R-120 ZBE -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,5 A27,27 0 1,1 31.99,5 Z"
+        android:strokeColor="#DC2626"
+        android:strokeWidth="6" />
+    <!-- Silueta de turismo -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M14,32 L18,24 L32,24 L37,31 L40,31 L40,39 L14,39 Z" />
+    <!-- Ruedas -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,37.5 A2.5,2.5 0 1,1 19.99,37.5 Z M34,37.5 A2.5,2.5 0 1,1 33.99,37.5 Z" />
+    <!-- Partículas / emisiones ZBE -->
+    <path
+        android:fillColor="#047857"
+        android:pathData="M45,25 A2.2,2.2 0 1,1 44.99,25 Z M49,31 A2,2 0 1,1 48.99,31 Z M46,37 A1.8,1.8 0 1,1 45.99,37 Z" />
+</vector>

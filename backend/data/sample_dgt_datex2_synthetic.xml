@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ROADGUARD GPS — Muestra XML DATEX II v3.7 Sintética de Prueba
+  is_demo_reference="true" | synthetic="true"
+  AVISO: Corredor sintético Madrid (M-30 / A-6 / Chamartín) exclusivamente para
+  pruebas reproducibles del parser DATEX II v3.7. No corresponde a un feed en vivo DGT.
+-->
+<d2LogicalModel xmlns="http://datex2.eu/schema/3/3_0"
+                modelBaseVersion="3.0"
+                profileVersion="3.7"
+                isDemoReference="true"
+                synthetic="true">
+  <exchange>
+    <supplierIdentification>
+      <country>es</country>
+      <nationalIdentifier>DGT-NAP-SYNTHETIC-QA</nationalIdentifier>
+    </supplierIdentification>
+  </exchange>
+
+  <!-- 1. Publicación de puntos de control: radares fijos/INVIVE separados de cámaras CCTV -->
+  <payloadPublication xsi:type="MeasurementSiteTablePublication"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      lang="es">
+    <publicationTime>2026-12-11T11:45:00Z</publicationTime>
+    <publicationCreator>
+      <country>es</country>
+      <nationalIdentifier>DGT-NAP-SYNTHETIC-QA</nationalIdentifier>
+    </publicationCreator>
+    <measurementSiteTable id="ES_SYNTH_MADRID_CONTROLS" version="1">
+      <measurementSiteRecord id="SYNTH_DGT_RADAR_M30_E" version="1">
+        <measurementSiteName>
+          <values><value lang="es">Radar Fijo Sintético M-30 PK 30.2 Sentido Este</value></values>
+        </measurementSiteName>
+        <measurementEquipmentTypeUsed>speedEnforcementRadar</measurementEquipmentTypeUsed>
+        <inviveZone>true</inviveZone>
+        <speedLimitKmh>90</speedLimitKmh>
+        <roadNumber>M-30</roadNumber>
+        <kilometerPoint>30.2</kilometerPoint>
+        <bearingDegrees>90</bearingDegrees>
+        <measurementSiteLocation>
+          <pointByCoordinates>
+            <pointCoordinates>
+              <latitude>40.46480</latitude>
+              <longitude>-3.69950</longitude>
+            </pointCoordinates>
+          </pointByCoordinates>
+        </measurementSiteLocation>
+      </measurementSiteRecord>
+
+      <measurementSiteRecord id="SYNTH_DGT_SECTION_A6_START" version="1">
+        <measurementSiteName>
+          <values><value lang="es">Inicio Radar de Tramo INVIVE Sintético A-6 PK 7.4</value></values>
+        </measurementSiteName>
+        <measurementEquipmentTypeUsed>sectionSpeedEnforcementStart</measurementEquipmentTypeUsed>
+        <pairedSiteId>SYNTH_DGT_SECTION_A6_END</pairedSiteId>
+        <inviveZone>true</inviveZone>
+        <speedLimitKmh>100</speedLimitKmh>
+        <roadNumber>A-6</roadNumber>
+        <kilometerPoint>7.4</kilometerPoint>
+        <bearingDegrees>315</bearingDegrees>
+        <measurementSiteLocation>
+          <pointByCoordinates>
+            <pointCoordinates>
+              <latitude>40.45100</latitude>
+              <longitude>-3.73600</longitude>
+            </pointCoordinates>
+          </pointByCoordinates>
+        </measurementSiteLocation>
+      </measurementSiteRecord>
+
+      <measurementSiteRecord id="SYNTH_DGT_CCTV_M30" version="1">
+        <measurementSiteName>
+          <values><value lang="es">Cámara CCTV Tráfico Sintética M-30 Nudo Norte</value></values>
+        </measurementSiteName>
+        <measurementEquipmentTypeUsed>cctvTrafficCamera</measurementEquipmentTypeUsed>
+        <cameraPurpose>Cámara de observación de fluidez DGT (no cinemómetro)</cameraPurpose>
+        <inviveZone>false</inviveZone>
+        <roadNumber>M-30</roadNumber>
+        <kilometerPoint>31.1</kilometerPoint>
+        <bearingDegrees>90</bearingDegrees>
+        <measurementSiteLocation>
+          <pointByCoordinates>
+            <pointCoordinates>
+              <latitude>40.46510</latitude>
+              <longitude>-3.69550</longitude>
+            </pointCoordinates>
+          </pointByCoordinates>
+        </measurementSiteLocation>
+      </measurementSiteRecord>
+
+      <measurementSiteRecord id="SYNTH_DGT_CAM_SEATBELT_A6" version="1">
+        <measurementSiteName>
+          <values><value lang="es">Cámara Cinturón/Móvil Sintética A-6 PK 8.1</value></values>
+        </measurementSiteName>
+        <measurementEquipmentTypeUsed>seatbeltAndPhoneCamera</measurementEquipmentTypeUsed>
+        <cameraPurpose>Control automatizado de cinturón de seguridad y uso del móvil</cameraPurpose>
+        <inviveZone>false</inviveZone>
+        <roadNumber>A-6</roadNumber>
+        <kilometerPoint>8.1</kilometerPoint>
+        <bearingDegrees>315</bearingDegrees>
+        <measurementSiteLocation>
+          <pointByCoordinates>
+            <pointCoordinates>
+              <latitude>40.45580</latitude>
+              <longitude>-3.74220</longitude>
+            </pointCoordinates>
+          </pointByCoordinates>
+        </measurementSiteLocation>
+      </measurementSiteRecord>
+    </measurementSiteTable>
+  </payloadPublication>
+
+  <!-- 2. Publicación SRTI de incidencias (Obras, Accidentes, Retenciones) -->
+  <payloadPublication xsi:type="SituationPublication"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      lang="es">
+    <publicationTime>2026-12-11T11:50:00Z</publicationTime>
+    <situation id="SYNTH_SIT_M30_WORKS">
+      <overallSeverity>medium</overallSeverity>
+      <situationRecord xsi:type="MaintenanceWorks" id="SYNTH_SRTI_M30_OBRAS_01" version="1">
+        <situationRecordCreationTime>2026-12-11T08:00:00Z</situationRecordCreationTime>
+        <situationRecordVersionTime>2026-12-11T11:30:00Z</situationRecordVersionTime>
+        <probabilityOfOccurrence>certain</probabilityOfOccurrence>
+        <severity>medium</severity>
+        <validity>
+          <validityStatus>active</validityStatus>
+          <validityTimeSpecification>
+            <overallStartTime>2026-12-11T08:00:00Z</overallStartTime>
+            <overallEndTime>2027-12-31T23:59:59Z</overallEndTime>
+          </validityTimeSpecification>
+        </validity>
+        <roadMaintenanceType>resurfacing</roadMaintenanceType>
+        <generalPublicComment>
+          <comment><values><value lang="es">Obras sintéticas de mantenimiento en enlace M-30 / Chamartín</value></values></comment>
+        </generalPublicComment>
+        <locationReference>
+          <pointByCoordinates>
+            <pointCoordinates>
+              <latitude>40.46600</latitude>
+              <longitude>-3.69400</longitude>
+            </pointCoordinates>
+          </pointByCoordinates>
+          <roadNumber>M-30</roadNumber>
+        </locationReference>
+      </situationRecord>
+    </situation>
+
+    <situation id="SYNTH_SIT_A6_CONGESTION">
+      <overallSeverity>high</overallSeverity>
+      <situationRecord xsi:type="AbnormalTraffic" id="SYNTH_SRTI_A6_RETENCION_01" version="1">
+        <situationRecordCreationTime>2026-12-11T11:00:00Z</situationRecordCreationTime>
+        <situationRecordVersionTime>2026-12-11T11:50:00Z</situationRecordVersionTime>
+        <probabilityOfOccurrence>certain</probabilityOfOccurrence>
+        <severity>high</severity>
+        <validity>
+          <validityStatus>active</validityStatus>
+          <validityTimeSpecification>
+            <overallStartTime>2026-12-11T11:00:00Z</overallStartTime>
+            <overallEndTime>2027-12-31T23:59:59Z</overallEndTime>
+          </validityTimeSpecification>
+        </validity>
+        <abnormalTrafficType>queuingTraffic</abnormalTrafficType>
+        <generalPublicComment>
+          <comment><values><value lang="es">Retención sintética en A-6 sentido salida Chamartín / Moncloa</value></values></comment>
+        </generalPublicComment>
+        <locationReference>
+          <pointByCoordinates>
+            <pointCoordinates>
+              <latitude>40.45200</latitude>
+              <longitude>-3.73750</longitude>
+            </pointCoordinates>
+          </pointByCoordinates>
+          <roadNumber>A-6</roadNumber>
+        </locationReference>
+      </situationRecord>
+    </situation>
+  </payloadPublication>
+</d2LogicalModel>

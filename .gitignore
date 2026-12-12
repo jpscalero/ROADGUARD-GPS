@@ -1,0 +1,32 @@
+# Local environment & Gradle artifacts
+android/local.properties
+android/.gradle/
+android/.idea/
+**/.kotlin/
+**/build/
+*.iml
+*.log
+
+# Workspace internal agent notes
+ANTIGRAVITY_*.md
+
+# Binarios Android/iOS (distribuir vía GitHub Releases, no en el historial Git)
+*.apk
+*.aab
+*.ipa
+ios/.build/
+ios/.swiftpm/
+DerivedData/
+
+# Python / Backend local runtime
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+backend/*.sqlite3
+backend/*.sqlite3-*
+
+# OS & Editors
+.DS_Store
+Thumbs.db

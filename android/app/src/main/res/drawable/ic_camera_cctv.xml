@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Hexágono azul cian exclusivo de cámara de tráfico (NO radar) -->
+    <path
+        android:fillColor="#0C4A6E"
+        android:pathData="M32,5 L56,18 L56,46 L32,59 L8,46 L8,18 Z"
+        android:strokeColor="#38BDF8"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+    <!-- Cuerpo cámara CCTV -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M18,24 L36,24 C37.6,24 39,25.4 39,27 L39,35 C39,36.6 37.6,38 36,38 L18,38 C16.4,38 15,36.6 15,35 L15,27 C15,25.4 16.4,24 18,24 Z" />
+    <!-- Óptica / visera lateral -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M39,27 L49,22 L49,40 L39,35 Z" />
+    <!-- Soporte inferior -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,38 L24,45 L18,45"
+        android:strokeColor="#BAE6FD"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8" />
+</vector>

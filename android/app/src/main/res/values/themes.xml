@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RoadGuard" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/roadguard_dark_canvas</item>
+        <item name="android:statusBarColor">@color/roadguard_dark_canvas</item>
+        <item name="android:navigationBarColor">@color/roadguard_dark_surface</item>
+    </style>
+
+    <color name="roadguard_dark_canvas">#FF0B0F14</color>
+    <color name="roadguard_dark_surface">#FF131922</color>
+</resources>

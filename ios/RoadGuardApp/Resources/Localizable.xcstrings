@@ -1,0 +1,616 @@
+{
+  "sourceLanguage" : "es-ES",
+  "strings" : {
+    "app_name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS" } }
+      }
+    },
+    "category_camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "CÀMERA DE TRÀNSIT · NO MESURA VELOCITAT" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "TRAFFIC CAMERA · NOT A SPEED RADAR" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "CÁMARA DE TRÁFICO · NO MIDE VELOCIDAD" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "TRAFIKO KAMERA · EZ DU ABIADURA NEURTZEN" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "CÁMARA DE TRÁFICO · NON MIDE VELOCIDADE" } }
+      }
+    },
+    "category_control" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "CONTROL VIARI / ZBE" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "TRAFFIC CONTROL / LEZ" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "CONTROL VIAL / ZBE" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "BIDE KONTROLA / IGE" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "CONTROL VIARIO / ZBE" } }
+      }
+    },
+    "category_radar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "RADAR DE VELOCITAT" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SPEED CAMERA" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "RADAR DE VELOCIDAD" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "ABIADURA RADARRA" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "RADAR DE VELOCIDADE" } }
+      }
+    },
+    "demo_simulation_badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "SIMULACIÓ DEMO ACTIVA · Dades fictícies" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "DEMO SIMULATION ACTIVE · Synthetic data" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "SIMULACIÓN DEMO ACTIVA · Datos ficticios" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "DEMO SIMULAZIOA AKTIBO · Datu sintetikoak" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "SIMULACIÓN DEMO ACTIVA · Datos ficticios" } }
+      }
+    },
+    "driving_lock_action_return" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Tornar a Navegació" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to Navigation" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Volver a Navegación" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Itzuli Nabigaziora" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Volver a Navegación" } }
+      }
+    },
+    "driving_lock_notice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Edició bloquejada en marxa (> 10 km/h) · Art. 18 RGC" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Editing locked while driving (> 10 km/h)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Edición bloqueada en conducción (> 10 km/h) · Art. 18 RGC" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Edizioa blokeatuta martxan (> 10 km/h) · 18. art. RGC" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Edición bloqueada en marcha (> 10 km/h) · Art. 18 RGC" } }
+      }
+    },
+    "gps_signal_lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Senyal GPS perdut · Velocitat no disponible" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GPS signal lost · Speed unavailable" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Señal GPS perdida · Datos de velocidad no disponibles" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "GPS seinalea galduta · Abiadura ez dago erabilgarri" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Sinal GPS perdido · Velocidade non dispoñible" } }
+      }
+    },
+    "home_active_profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de via actiu" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active road profile" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de vía activo" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Bide profil aktiboa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de vía activo" } }
+      }
+    },
+    "home_connectivity_offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Sense connexió · Mode local" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Offline · Local mode" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Sin conexión · Modo local" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Konexiorik gabe · Modu lokala" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Sen conexión · Modo local" } }
+      }
+    },
+    "home_connectivity_online" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "En línia" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Online" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "En línea" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Linean" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "En liña" } }
+      }
+    },
+    "home_headline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Copilot Tècnic de Precisió" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Precision Technical Copilot" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Copiloto Técnico de Precisión" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Zehaztasuneko Kopilotu Teknikoa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Copiloto Técnico de Precisión" } }
+      }
+    },
+    "home_start_navigation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar Navegació HUD" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start HUD Navigation" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar Navegación HUD" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Hasi HUD Nabigazioa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Iniciar Navegación HUD" } }
+      }
+    },
+    "home_subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Alertes viàries DGT, límits amb nivell de confiança i mínima distracció al volant." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Verified road alerts, speed limits with confidence status and minimal distraction." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Alertas viales DGT, límites con nivel de confianza y mínima distracción al volante." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "DGT bide-abisuak, konfiantza-mailadun mugak eta gidatzean arreta-galtze minimoa." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Alertas viarias DGT, límites con nivel de confianza e mínima distracción ao volante." } }
+      }
+    },
+    "legal_primacy_notice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Els senyals físics i les indicacions dels agents prevalen sempre sobre el navegador (art. 18 RGC)." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Physical road signs and traffic officers always take precedence over navigation alerts." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Las señales físicas y las indicaciones de los agentes prevalecen siempre sobre el navegador (art. 18 RGC)." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Seinale fisikoek eta agenteen jarraibideek beti dute lehentasuna nabigatzailearen gainetik (18. art. RGC)." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Os sinais físicos e as indicacións dos axentes prevalecen sempre sobre o navegador (art. 18 RGC)." } }
+      }
+    },
+    "location_permission_grant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Concedir permís d'ubicació" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Grant Location Permission" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Conceder permiso de ubicación" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Kokapen baimena eman" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Conceder permiso de localización" } }
+      }
+    },
+    "location_permission_rationale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS utilitza la teva ubicació només per mostrar la velocitat real, límits i alertes viàries. No desa historial continu per defecte." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS uses your location only for speed, limits and road alerts. Continuous history is disabled by default." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS usa tu ubicación únicamente para mostrar tu velocidad real, límites de la vía y alertas de seguridad vial. No graba historial continuo por defecto." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS-ek zure kokapena abiadura, mugak eta bide-abisuak erakusteko soilik erabiltzen du. Ez du historiorik grabatzen lehenespenez." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "ROADGUARD GPS usa a túa localización só para amosar a velocidade real, límites e alertas viarias. Non grava historial continuo por defecto." } }
+      }
+    },
+    "location_permission_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Ubicació necessària per al guiat GPS" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Location Required for GPS Guidance" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Ubicación necesaria para guiado GPS" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Kokapena beharrezkoa da GPS gidatzeko" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Localización necesaria para guiadura GPS" } }
+      }
+    },
+    "map_recenter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Centrar el mapa a la meva posició" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recenter map on my position" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Centrar mapa en mi posición" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Zentratu mapa nire kokapenean" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Centrar o mapa na miña posición" } }
+      }
+    },
+    "nav_home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Inici" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Inicio" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Hasiera" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Inicio" } }
+      }
+    },
+    "nav_navigation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Navegació" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Navigation" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Navegación" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Nabigazioa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Navegación" } }
+      }
+    },
+    "nav_privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Privadesa" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Privacidad" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Pribatutasuna" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Privacidade" } }
+      }
+    },
+    "nav_routes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Rutes" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Routes" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Rutas" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ibilbideak" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Rutas" } }
+      }
+    },
+    "nav_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Configuració" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Configuración" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ezarpenak" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Axustes" } }
+      }
+    },
+    "no_upcoming_alerts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Sense alertes properes en aquest tram" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No upcoming alerts on this segment" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Sin alertas próximas en este tramo" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ez dago gertuko abisurik tarte honetan" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Sen alertas próximas neste treito" } }
+      }
+    },
+    "privacy_clear_history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Esborrar historial local ara" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Local History Now" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Borrar historial local ahora" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ezabatu historia lokala orain" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Borrar historial local agora" } }
+      }
+    },
+    "privacy_cleared_feedback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Historial local eliminat del dispositiu." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local history deleted from device." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Historial local eliminado del dispositivo." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Historia lokala gailutik ezabatu da." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Historial local eliminado do dispositivo." } }
+      }
+    },
+    "privacy_continuous_toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Registre continu en segon pla (desactivat per defecte)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continuous background tracking (off by default)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Registro continuo en segundo plano (desactivado por defecto)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Atzeko planoko erregistro jarraitua (desaktibatuta lehenespenez)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Rexistro continuo en segundo plano (desactivado por defecto)" } }
+      }
+    },
+    "privacy_default_principle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Per defecte, ROADGUARD GPS NO enregistra la teva ubicació de manera contínua ni conserva historial permanent de trajectes." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "By default, ROADGUARD GPS does NOT continuously record your location or store permanent trip history." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Por defecto, ROADGUARD GPS NO graba tu ubicación de forma continua ni conserva historial permanente de trayectos." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Lehenespenez, ROADGUARD GPS-ek EZ du zure kokapena etengabe grabatzen eta EZ du ibilbide historiarik gordetzen." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Por defecto, ROADGUARD GPS NON grava a túa localización de xeito continuo nin conserva historial permanente de traxectos." } }
+      }
+    },
+    "privacy_export_json" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Exportar resum RGPD (JSON)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export GDPR Summary (JSON)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Exportar resumen RGPD (JSON)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Esportatu DBEO laburpena (JSON)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Exportar resumo RXPD (JSON)" } }
+      }
+    },
+    "privacy_history_toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Desar historial local temporal (desactivat per defecte)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save temporary local history (off by default)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Guardar historial local temporal (desactivado por defecto)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Gorde aldi baterako historia lokala (desaktibatuta lehenespenez)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Gardar historial local temporal (desactivado por defecto)" } }
+      }
+    },
+    "privacy_telemetry_toggle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Telemetria agregada anònima (Opt-in)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Anonymous aggregated telemetry (Opt-in)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Telemetría agregada anónima (Opt-in)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Telemetria agregatu anonimoa (Opt-in)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Telemetría agregada anónima (Opt-in)" } }
+      }
+    },
+    "privacy_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Privadesa i RGPD" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy & GDPR" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Privacidad y RGPD" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Pribatutasuna eta DBEO" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Privacidade e RXPD" } }
+      }
+    },
+    "routes_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Cerca i Comparador de Rutes" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search & Route Comparison" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Búsqueda y Comparador de Rutas" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ibilbideen Bilaketa eta Konparatzailea" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Busca e Comparador de Rutas" } }
+      }
+    },
+    "settings_background_tracking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Seguiment en segon pla" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Background location tracking" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Seguimiento en segundo plano" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Atzeko planoko jarraipena" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Seguimento en segundo plano" } }
+      }
+    },
+    "settings_cat_camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Càmeres de trànsit (no radar)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Traffic cameras (not speed radar)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Cámaras de tráfico (no radar)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Trafiko kamerak (ez dira radarrak)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Cámaras de tráfico (non radar)" } }
+      }
+    },
+    "settings_cat_radar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Radars de velocitat" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Speed cameras" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Radares de velocidad" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Abiadura radarrak" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Radares de velocidade" } }
+      }
+    },
+    "settings_categories_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Categories d'avís" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Alert categories" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Categorías de aviso" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Abisu kategoriak" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Categorías de aviso" } }
+      }
+    },
+    "settings_demo_simulation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Simulació de demostració en ruta" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Demo route simulation" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Simulación de demostración en ruta" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ibilbide demo simulazioa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Simulación de demostración en ruta" } }
+      }
+    },
+    "settings_distance_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Distància d'anticipació" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Alert anticipation distance" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Distancia de anticipación" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Aurrerapen distantzia" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Distancia de anticipación" } }
+      }
+    },
+    "settings_margins_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Marge d'avís sobre límit (km/h)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Speed alert margin (km/h)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Margen de aviso sobre límite (km/h)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Mugaren gaineko abisu tartea (km/h)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Marxe de aviso sobre límite (km/h)" } }
+      }
+    },
+    "settings_profiles_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de via" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Road profile" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de vía" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Bide profila" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de vía" } }
+      }
+    },
+    "settings_theme_dark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Mode fosc (Nit Asfalt)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dark mode (Asphalt Night)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Modo oscuro (Noche Asfalto)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Modu iluna (Asfalto Gaua)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Modo escuro (Noite Asfalto)" } }
+      }
+    },
+    "settings_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Configuració d'Alertes" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Alert Settings" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Configuración de Alertas" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Abisu Ezarpenak" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Configuración de Alertas" } }
+      }
+    },
+    "sign_danger" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Perill a la calçada (P-*)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Road hazard (P-*)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Peligro en calzada (P-*)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Arriskua galtzada (P-*)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Perigo na calzada (P-*)" } }
+      }
+    },
+    "sign_give_way" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Cediu el pas (R-1)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Give Way (R-1)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Ceda el paso (R-1)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Eman bidea (R-1)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Ceda o paso (R-1)" } }
+      }
+    },
+    "sign_other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Senyalització viària" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Traffic sign" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Señalización vial" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Bide seinalea" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Sinalización viaria" } }
+      }
+    },
+    "sign_pedestrian" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Pas de vianants (S-13 / P-20)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pedestrian crossing (S-13 / P-20)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Paso de peatones (S-13 / P-20)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Oinezkoen pasabidea (S-13 / P-20)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Paso de peóns (S-13 / P-20)" } }
+      }
+    },
+    "sign_speed_limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Velocitat màxima (R-301)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Speed limit (R-301)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Velocidad máxima (R-301)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Gehieneko abiadura (R-301)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Velocidade máxima (R-301)" } }
+      }
+    },
+    "sign_stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "STOP obligatori (R-2)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mandatory STOP (R-2)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "STOP obligatorio (R-2)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Nahitaezko STOP (R-2)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "STOP obrigatorio (R-2)" } }
+      }
+    },
+    "sign_traffic_light" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Semàfor (P-3)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Traffic light (P-3)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Semáforo (P-3)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Semaforoa (P-3)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Semáforo (P-3)" } }
+      }
+    },
+    "speed_limit_general" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Límit genèric" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "General limit" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Límite genérico" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Muga orokorra" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Límite xenérico" } }
+      }
+    },
+    "speed_limit_specific" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Límit senyal R-301" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Signed limit R-301" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Límite señal R-301" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "R-301 seinalearen muga" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Límite sinal R-301" } }
+      }
+    },
+    "speed_limit_temporary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Límit temporal (obres)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Temporary limit (roadworks)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Límite temporal (obras)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Aldi baterako muga (obrak)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Límite temporal (obras)" } }
+      }
+    },
+    "speed_limit_variable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Límit variable (pòrtic DGT)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Variable gantry limit" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Límite variable (pórtico DGT)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Muga aldakorra (DGT portikoa)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Límite variable (pórtico DGT)" } }
+      }
+    },
+    "speed_unit_kmh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "km/h" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "km/h" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "km/h" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "km/h" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "km/h" } }
+      }
+    },
+    "speed_unknown_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Límit desconegut" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown limit" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Límite desconocido" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Muga ezezaguna" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Límite descoñecido" } }
+      }
+    },
+    "speed_within_legal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Velocitat legal" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Within legal limit" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Velocidad legal" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Legezko abiadura" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Velocidade legal" } }
+      }
+    },
+    "verification_confirmed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Confirmat" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirmed" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Confirmado" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Baieztatua" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Confirmado" } }
+      }
+    },
+    "verification_inferred" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Inferit" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Inferred" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Inferido" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Ondorioztatua" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Inferido" } }
+      }
+    },
+    "verification_pending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Pendent" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pending" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Pendiente" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Zain" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Pendente" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

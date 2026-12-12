@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ROADGUARD GPS — Muestra XML CAP v1.2 Sintética de Prueba (AEMET OpenData)
+  isDemoReference="true" | synthetic="true"
+  AVISO: Alerta meteorológica sintética sobre corredor Madrid Norte para pruebas
+  reproducibles de ingesta CAP v1.2. No corresponde a un aviso AEMET en vivo.
+-->
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"
+       isDemoReference="true"
+       synthetic="true">
+  <identifier>AEMET-SYNTH-CAP-20261211-01</identifier>
+  <sender>aemet-synthetic-qa@roadguard.local</sender>
+  <sent>2026-12-11T09:00:00+00:00</sent>
+  <status>Test</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>es-ES</language>
+    <category>Met</category>
+    <event>Niebla densa y pavimento húmedo (referencia sintética)</event>
+    <urgency>Expected</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <effective>2026-12-11T09:00:00+00:00</effective>
+    <expires>2027-12-31T23:59:59+00:00</expires>
+    <headline>Aviso amarillo sintético por bancos de niebla en corredor Norte de Madrid</headline>
+    <description>Muestra sintética CAP v1.2 para validación del parser meteorológico en Fase 4. Visibilidad reducida en M-30 y A-6.</description>
+    <parameter>
+      <valueName>nivel</valueName>
+      <value>amarillo</value>
+    </parameter>
+    <parameter>
+      <valueName>fenomeno</valueName>
+      <value>niebla</value>
+    </parameter>
+    <area>
+      <areaDesc>Madrid Metropolitana y Corredor A-6 / M-30 (Sintético)</areaDesc>
+      <polygon>40.445,-3.745 40.480,-3.745 40.480,-3.675 40.445,-3.675 40.445,-3.745</polygon>
+    </area>
+  </info>
+</alert>

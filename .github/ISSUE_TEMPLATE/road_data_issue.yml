@@ -1,0 +1,67 @@
+name: "Discrepancia de datos viales (Señal ES:* / Límite / Radar)"
+description: "Reportar una diferencia entre ROADGUARD GPS y la señalización física, DGT NAP, SCT, DT-GV u OpenStreetMap"
+title: "[ROAD-DATA]: "
+labels:
+  - road-data
+  - verification
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Regla de prevalencia física y transparencia de demostración
+        - **Las señales físicas y las indicaciones de los agentes prevalecen siempre** sobre cualquier navegador (art. 18 RGC).
+        - Recuerda que los ficheros en `backend/data/` y las rutas de `prototype/` son **datos sintéticos de demostración**. Usa esta plantilla para discrepancias frente a catálogos reales (`DGT NAP`, `SCT`, `DT-GV` o `OSM ES:*`).
+  - type: dropdown
+    id: element_type
+    attributes:
+      label: Tipo de elemento vial afectado
+      options:
+        - Señal vial ES:* (R-2 STOP, R-1 Ceda el paso, S-13/P-20 Peatones, P-3 Semáforo, P-18 Obras, etc.)
+        - Límite de velocidad (R-301 o tramo marcado como UNKNOWN)
+        - Radar fijo, radar de tramo o foto-rojo (RADAR)
+        - Cámara de tráfico / cinturón / OCR ZBE confundida con radar (CAMERA)
+        - Zona de Bajas Emisiones (ZBE / R-120)
+        - Error de sentido, carril o vía paralela
+    validations:
+      required: true
+  - type: dropdown
+    id: reference_source
+    attributes:
+      label: Fuente de referencia contrastada
+      options:
+        - Señalización física en vía (anotada en parado o por acompañante)
+        - DGT Punto de Acceso Nacional (nap.dgt.es — DATEX II v3.7)
+        - Servei Català de Trànsit (SCT — DATEX II)
+        - Dirección de Tráfico del Gobierno Vasco (DT-GV / Trafikoa)
+        - OpenStreetMap España (traffic_sign=ES:* / maxspeed)
+        - Ordenanza Municipal ZBE / AEMET CAP
+    validations:
+      required: true
+  - type: input
+    id: road_location
+    attributes:
+      label: Carretera, PK o ubicación aproximada (sin PII)
+      description: Indica vía, sentido de circulación y punto kilométrico o municipio. No incluyas domicilios privados.
+      placeholder: "Ej.: A-6 PK 12,0 sentido Madrid / Calle Mayor (Madrid)"
+    validations:
+      required: true
+  - type: textarea
+    id: discrepancy
+    attributes:
+      label: Detalle de la discrepancia
+      description: Indica qué muestra la aplicación (valor, origen y estado CONFIRMED/PENDING/INFERRED) y qué figura en la fuente oficial o señalización física.
+      placeholder: |
+        - Mostrado en ROADGUARD: ...
+        - Valor real en vía / DGT NAP / OSM: ...
+        - Sentido / carril / señal temporal de obras: ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: data_safety_checks
+    attributes:
+      label: Declaración de seguridad vial y privacidad
+      options:
+        - label: Confirmo que los datos se recopilaron con el vehículo detenido o por un acompañante, sin manipular dispositivos al volante (art. 18 RGC).
+          required: true
+        - label: Confirmo que no se reportan controles policiales de alcohol o drogas (art. 36.23 LO 4/2015).
+          required: true

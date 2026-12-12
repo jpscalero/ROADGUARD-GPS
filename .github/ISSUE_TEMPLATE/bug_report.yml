@@ -1,0 +1,77 @@
+name: "Reporte de fallo (Bug Report)"
+description: "Informar de un error reproducible en Android, iOS/CarPlay, Backend Python o Prototipo web"
+title: "[BUG]: "
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Aviso previo de seguridad y privacidad
+        - **No incluyas datos personales (PII)**, coordenadas exactas de domicilios, matrículas ni vídeos con rostros.
+        - **Art. 18 RGC:** reproduce y documenta siempre fallos con el vehículo estacionado o mediante simuladores/tests. Las señales físicas prevalecen siempre sobre cualquier navegador.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Módulo o plataforma afectada
+      options:
+        - Android App / Jetpack Compose / MapLibre
+        - Android Core (:core-navigation)
+        - Android Auto (CarAppService)
+        - Android ROAD AI (:road-ai / LiteRT)
+        - iOS App / SwiftUI / CarPlay
+        - Backend Python (backend/roadguard_api)
+        - Prototipo Web (prototype/)
+        - Documentación / OpenAPI (docs/)
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Fase del roadmap
+      options:
+        - Fase 1 — MVP Navegación Segura
+        - Fase 2 — PREDICT, Turn-by-Turn y Android Auto
+        - Fase 3 — Comunidad y Mapas Offline
+        - Fase 4 — Servicios, Road Stats y Monetización Ética
+        - Fase 5 — ROAD AI en Dispositivo
+        - Fase 6 — iOS, CarPlay, OBD-II e i18n
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+      description: Explica qué ocurre actualmente y qué debería ocurrir según el diseño o contrato.
+      placeholder: "Ej.: Al entrar en un tramo con SpeedLimitKind.UNKNOWN en Modo Offline..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos para reproducir y entorno
+      description: Indica sistema operativo, versión de Python/Node/Gradle/Xcode, estado online/offline y pasos exactos.
+      placeholder: |
+        1. Entorno (Windows/Linux/macOS, Python 3.12, Node 20, Android API 35...)
+        2. Activar simulación demo o enviar petición a /v1/...
+        3. Resultado observado...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Trazas o salida de consola (opcional)
+      render: shell
+      description: Pega errores o resultados de tests (sin tokens, claves ni datos personales).
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety_privacy_checks
+    attributes:
+      label: Verificación de cumplimiento
+      options:
+        - label: Confirmo que el reporte no contiene PII, ubicaciones domiciliarias, matrículas ni tokens secretos (RGPD).
+          required: true
+        - label: Confirmo que no se ha manipulado el dispositivo conduciendo en vía pública (art. 18 RGC).
+          required: true

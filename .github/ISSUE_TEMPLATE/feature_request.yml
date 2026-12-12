@@ -1,0 +1,64 @@
+name: "Propuesta de funcionalidad (Feature Request)"
+description: "Proponer una mejora alineada con las Fases 1–6, seguridad vial, privacidad RGPD y política anti-invención"
+title: "[FEAT]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Principios irrenunciables de ROADGUARD GPS
+        Toda propuesta debe respetar:
+        1. **Cero muros de pago en seguridad vial esencial** y **cero publicidad distractora** en conducción.
+        2. **Transparencia epistémica (`RV-01`..`RV-06`):** prohibido inventar límites de velocidad, precios o plazas libres; separación estricta entre `RADAR`, `CAMERA` CCTV y datos `INFERRED` / `PENDING`.
+        3. **Marco legal España:** art. 13.6 LTSV (avisadores legales, nunca inhibidores), art. 18 RGC (mínima distracción) y LO 4/2015 (prohibido reportar controles policiales de alcohol o drogas).
+  - type: dropdown
+    id: target_phase
+    attributes:
+      label: Fase objetivo
+      options:
+        - Fase 1 — Navegación Segura y Señalización Base
+        - Fase 2 — PREDICT, Turn-by-Turn y Android Auto
+        - Fase 3 — Comunidad Segura y Mapas Offline
+        - Fase 4 — Servicios, Road Stats y Suscripciones Éticas
+        - Fase 5 — ROAD AI Local (LiteRT)
+        - Fase 6 — iOS, CarPlay, OBD-II Solo Lectura e i18n
+    validations:
+      required: true
+  - type: checkboxes
+    id: impacted_modules
+    attributes:
+      label: Capas potencialmente afectadas
+      options:
+        - label: Documentación / OpenAPI (docs/)
+        - label: Backend Python (backend/roadguard_api)
+        - label: Android (:core-navigation / :app / :road-ai / Android Auto)
+        - label: iOS (RoadGuardCore / SwiftUI / CarPlay)
+        - label: Prototipo Web (prototype/)
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad detectada
+      description: Describe el escenario real en carretera o mejora técnica necesaria.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Solución propuesta
+      description: Detalla el comportamiento esperado, impacto en API/UI y cómo mantiene la ergonomía en marcha.
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance_checks
+    attributes:
+      label: Checklist de seguridad vial, privacidad y veracidad
+      options:
+        - label: Respeta el art. 18 RGC (mínima distracción, dianas táctiles >= 56dp/64dp y bloqueo de formularios en movimiento).
+          required: true
+        - label: Respeta el art. 13.6 LTSV y LO 4/2015 (sin inhibidores ni reportes de controles policiales de alcohol o drogas).
+          required: true
+        - label: Cumple RGPD / LOPDGDD (privacidad desde el diseño, sin grabación continua ni subida de vídeo en ROAD AI).
+          required: true
+        - label: No inventa datos ni oculta el origen/nivel de confianza (Confirmed / Pending / Inferred / Unknown).
+          required: true

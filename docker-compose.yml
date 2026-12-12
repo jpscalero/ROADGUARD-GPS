@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: roadguard-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-roadguard}
+      POSTGRES_USER: ${POSTGRES_USER:-roadguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/sql/schema_postgis.sql:/docker-entrypoint-initdb.d/01_schema_postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-roadguard} -d $${POSTGRES_DB:-roadguard}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: roadguard-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  roadguard-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: roadguard-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ROADGUARD_HOST: ${ROADGUARD_HOST:-0.0.0.0}
+      ROADGUARD_PORT: ${ROADGUARD_PORT:-8000}
+      ROADGUARD_DB_PATH: ${ROADGUARD_DB_PATH:-/var/lib/roadguard/roadguard_phase1.db}
+      ROADGUARD_POSTGRES_DSN: postgresql://${POSTGRES_USER:-roadguard}:${POSTGRES_PASSWORD:-changeme_local_dev}@postgres:5432/${POSTGRES_DB:-roadguard}
+      ROADGUARD_REDIS_URL: ${ROADGUARD_REDIS_URL:-redis://redis:6379/0}
+      ROADGUARD_JWT_SECRET: ${ROADGUARD_JWT_SECRET:-changeme_local_dev_jwt_secret}
+      ROADGUARD_VALHALLA_URL: ${ROADGUARD_VALHALLA_URL:-}
+    ports:
+      - "${ROADGUARD_PORT:-8000}:8000"
+    volumes:
+      - roadguard_data:/var/lib/roadguard
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; port = os.environ.get('ROADGUARD_PORT', '8000'); urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  roadguard_data:

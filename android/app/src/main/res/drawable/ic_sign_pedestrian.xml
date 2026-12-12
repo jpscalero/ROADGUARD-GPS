@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Cuadrado azul DGT S-13 -->
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M6,6 L58,6 L58,58 L6,58 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.5" />
+    <!-- Triángulo interior blanco -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,12 L52,50 L12,50 Z" />
+    <!-- Cabeza peatón -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M32,23 A3,3 0 1,1 31.99,23 Z" />
+    <!-- Cuerpo y piernas peatón -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M32,29.5 L32,39 M32,32.5 L26,37 M32,32.5 L38,37 M32,39 L26.5,47 M32,39 L37.5,47"
+        android:strokeColor="#0F172A"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <!-- Franjas paso de cebra -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M21,46 L25,46 L25,48.5 L21,48.5 Z M39,46 L43,46 L43,48.5 L39,48.5 Z" />
+</vector>

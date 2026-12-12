@@ -1,0 +1,12 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación oficial DGT (Punto de Acceso Nacional DATEX II)
+    url: https://nap.dgt.es
+    about: >-
+      ROADGUARD GPS contrasta radares fijos, cámaras, tramos INVIVE e incidencias SRTI con fuentes oficiales (DGT NAP, SCT y DT-GV).
+      Consulta la arquitectura completa en docs/INDEX.md y docs/07_evaluacion_fuentes_senalizacion.md.
+  - name: Cartografía abierta OpenStreetMap (ODbL 1.0)
+    url: https://www.openstreetmap.org/copyright
+    about: >-
+      Atribución obligatoria © OpenStreetMap contributors. Las correcciones de base cartográfica ES:* pueden enviarse también al proyecto OSM.
+      Aviso legal: las señales físicas y las indicaciones de los agentes prevalecen siempre (art. 18 RGC · docs/14_riesgos_legales.md).

@@ -1,0 +1,21 @@
+# ==============================================================================
+# ROADGUARD GPS — Dependencias Opcionales para Despliegue FastAPI / PostGIS
+# ==============================================================================
+# AVISO IMPORTANTE (Fase 1):
+# El servidor y motor completo de Fase 1 incluido en `roadguard_api/` funciona
+# al 100 % con la biblioteca estándar de Python 3.12 (`sqlite3`, `http.server`,
+# `xml.etree.ElementTree`, `json`, `math`, `hashlib`), sin requerir ninguna
+# dependencia externa para ejecutarse ni para pasar pruebas.
+#
+# Las dependencias listadas debajo quedan preparadas únicamente para el entorno
+# opcional de producción con FastAPI + PostgreSQL/PostGIS + Redis + lxml:
+# ==============================================================================
+
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+pydantic>=2.8.0,<3.0.0
+psycopg[binary]>=3.2.0,<4.0.0
+asyncpg>=0.29.0,<1.0.0
+redis>=5.0.0,<6.0.0
+lxml>=5.2.0,<6.0.0
+PyYAML>=6.0.1,<7.0.0

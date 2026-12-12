@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Módulo opcional ROAD AI (Fase 5 — Visión en dispositivo).
+        Manifiesto mínimo de librería SIN permisos CAMERA forzados por defecto.
+        La aplicación anfitriona solicitará android.permission.CAMERA únicamente
+        cuando el conductor active manualmente el asistente visual en un soporte seguro.
+    -->
+</manifest>

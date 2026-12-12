@@ -1,0 +1,2122 @@
+openapi: 3.1.0
+info:
+  title: ROADGUARD GPS API (España)
+  version: 1.0.0
+  summary: Contrato OpenAPI 3.1 de servicios geoespaciales, navegación, alertas viales, comunidad, offline y RGPD para ROADGUARD GPS.
+  description: |
+    Especificación oficial de diseño (Fase de Diseño — Parte 28) para el backend modular de ROADGUARD GPS en España.
+
+    Principios obligatorios del contrato:
+    1. Trazabilidad de fuentes: todo elemento vial expone origen (`OFFICIAL`, `OPEN_MAP`, `COMMUNITY`, `INFERRED`, `VISUAL_AI`), fecha de actualización, estado de verificación y `confidence_score`.
+    2. Regla anti-invención: los límites de velocidad ausentes devuelven `maxspeed_kmh: null` y `speed_limit_origin: "NONE"`. Nunca se inventan disponibilidades en tiempo real.
+    3. Diferenciación estricta: `RADAR`, `CAMERA` y `CONTROL` poseen categorías y subtipos disjuntos.
+    4. Seguridad: autenticación Bearer JWT, límites de tasa (`X-RateLimit-*`) y validación anti-abuso con `Idempotency-Key` y plausibilidad cinemática.
+  contact:
+    name: Arquitectura ROADGUARD GPS
+  license:
+    name: Documentación de diseño interno (datos OSM sujetos a ODbL 1.0; DT-GV CC BY; AEMET Ley 18/2015)
+
+servers:
+  - url: https://api.roadguard.es
+    description: Producción (UE — Soberanía de datos)
+  - url: https://staging-api.roadguard.es
+    description: Preproducción / Validación con datasets controlados
+
+tags:
+  - name: Traffic Signs
+    description: Consulta de señalización vial española (OSM traffic_sign=ES:*)
+  - name: Enforcement Points
+    description: Consulta estrictamente tipificada de radares, cámaras y controles (DGT NAP, SCT, DT-GV, Comunidad)
+  - name: Incidents
+    description: Incidencias SRTI, obras, PMV y avisos meteorológicos AEMET CAP
+  - name: Community
+    description: Reportes colaborativos y confirmaciones con control anti-abuso
+  - name: Moderation & Elements
+    description: Actualización y corrección trazable de elementos viales y recursos de usuario
+  - name: Routing
+    description: Cálculo comparativo de rutas con perfiles de vehículo, carriles y ZBE
+  - name: Offline
+    description: Catálogo y descarga verificada (SHA-256) de regiones offline
+  - name: Stats
+    description: Consulta privada de estadísticas de conducción y exportación
+  - name: Sync & Realtime
+    description: Sincronización incremental delta, batch outbox y streaming SSE/WebSocket
+  - name: User & Vehicles
+    description: Gestión de vehículos, favoritos y configuraciones de usuario
+  - name: Privacy (GDPR)
+    description: Exportación, borrado y consentimientos conforme a RGPD / LOPDGDD
+
+security:
+  - bearerAuth: []
+
+paths:
+  /v1/signs:
+    get:
+      tags: [Traffic Signs]
+      summary: Buscar señales viales españolas en caja delimitadora o radio
+      description: |
+        Devuelve señales normalizadas (`ES:R-100`, `ES:R-301:*`, `ES:P-18`, `ES:S-17`, `stop`, `give_way`, `crossing`)
+        con metadatos completos de fuente, fecha de actualización, estado y confianza.
+        Cumple la regla RV-01: no inventa límites si no constan en fuente verificada.
+      operationId: searchTrafficSigns
+      parameters:
+        - $ref: "#/components/parameters/BboxParam"
+        - name: lat
+          in: query
+          description: Latitud WGS84 del centro de búsqueda (alternativa a bbox junto con lon y radius_m).
+          schema:
+            type: number
+            format: double
+            minimum: 27.0
+            maximum: 44.5
+        - name: lon
+          in: query
+          description: Longitud WGS84 del centro de búsqueda.
+          schema:
+            type: number
+            format: double
+            minimum: -19.0
+            maximum: 5.0
+        - name: radius_m
+          in: query
+          description: Radio de búsqueda en metros cuando se usa lat/lon.
+          schema:
+            type: integer
+            minimum: 50
+            maximum: 25000
+            default: 1500
+        - name: sign_code
+          in: query
+          description: Filtro opcional por código de señal española (p. ej. ES:R-301, ES:R-100, ES:P-18).
+          schema:
+            type: string
+            maxLength: 40
+        - name: min_confidence
+          in: query
+          description: Umbral mínimo de confidence_score en [0, 1].
+          schema:
+            type: number
+            format: float
+            minimum: 0
+            maximum: 1
+            default: 0.5
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 100
+      responses:
+        "200":
+          description: Listado georreferenciado de señales viales.
+          headers:
+            X-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrafficSignListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/enforcement-points:
+    get:
+      tags: [Enforcement Points]
+      summary: Consultar radares, cámaras y controles con diferenciación estricta
+      description: |
+        Consulta puntos de vigilancia diferenciando estrictamente entre `RADAR` (cinemómetros fijos,
+        de tramo, foto-rojo, móviles reportados), `CAMERA` (tráfico DGT, cinturón/móvil, OCR ZBE)
+        y `CONTROL` (policial, alcoholemia, pesaje/ADR, límite ZBE), incluyendo marca de tramo INVIVE.
+      operationId: listEnforcementPoints
+      parameters:
+        - $ref: "#/components/parameters/BboxParam"
+        - name: device_category
+          in: query
+          description: Filtro estricto por categoría disyuntiva.
+          schema:
+            $ref: "#/components/schemas/EnforcementCategory"
+        - name: invive_only
+          in: query
+          description: Si es true, limita a puntos asociados a tramos INVIVE oficiales.
+          schema:
+            type: boolean
+            default: false
+        - name: source_category
+          in: query
+          schema:
+            $ref: "#/components/schemas/SourceCategory"
+        - name: min_confidence
+          in: query
+          schema:
+            type: number
+            format: float
+            minimum: 0
+            maximum: 1
+            default: 0.5
+      responses:
+        "200":
+          description: Puntos de vigilancia clasificados estrictamente.
+          headers:
+            X-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnforcementPointListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/reports:
+    post:
+      tags: [Community]
+      summary: Crear reporte comunitario en conducción (máximo 2 toques / voz)
+      description: |
+        Registra un reporte colaborativo con validación anti-abuso: requiere `Idempotency-Key`,
+        coherencia cinemática con la trayectoria reciente y respeto de límites de frecuencia por celda.
+      operationId: createCommunityReport
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReportRequest"
+      responses:
+        "201":
+          description: Reporte aceptado para evaluación en el Trust Engine.
+          headers:
+            X-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReportResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/incidents:
+    get:
+      tags: [Incidents]
+      summary: Consultar incidencias oficiales SRTI, obras, PMV, ZBE y avisos AEMET activos
+      operationId: listIncidents
+      parameters:
+        - $ref: "#/components/parameters/BboxParam"
+        - name: incident_type
+          in: query
+          schema:
+            type: string
+            enum:
+              - ACCIDENT
+              - ROADWORK
+              - CONGESTION
+              - OBSTACLE
+              - WRONG_WAY_DRIVER
+              - ROAD_CLOSURE
+              - WEATHER_AEMET
+              - PMV_WARNING
+              - ZBE_RESTRICTION
+              - OTHER_SRTI
+        - name: min_confidence
+          in: query
+          schema:
+            type: number
+            format: float
+            minimum: 0
+            maximum: 1
+            default: 0.4
+      responses:
+        "200":
+          description: Incidencias activas con fuente, vigencia y nivel de confianza.
+          headers:
+            X-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/incidents/{incidentId}/confirmations:
+    post:
+      tags: [Incidents, Community]
+      summary: Confirmar o refutar una incidencia activa
+      description: |
+        Registra el voto de un conductor (`STILL_PRESENT`, `RESOLVED`, `INCORRECT_LOCATION`, `WRONG_TYPE`)
+        verificando proximidad espacial máxima al incidente y evitando votos duplicados por usuario.
+      operationId: confirmIncident
+      parameters:
+        - name: incidentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConfirmationRequest"
+      responses:
+        "201":
+          description: Confirmación registrada y confianza recalculada.
+          headers:
+            X-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmationResultResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/reports/{reportId}/confirmations:
+    post:
+      tags: [Community]
+      summary: Confirmar o refutar un reporte comunitario antes o durante su promoción
+      operationId: confirmReport
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConfirmationRequest"
+      responses:
+        "201":
+          description: Voto registrado sobre el reporte.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmationResultResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/elements/{elementType}/{elementId}:
+    patch:
+      tags: [Moderation & Elements]
+      summary: Actualizar estado o atributos de un elemento vial (rol moderador/servicio)
+      description: |
+        Permite actualizar el ciclo de vida, estado de verificación o atributos corregidos de una señal,
+        punto de vigilancia o incidencia, generando obligatoriamente un registro inmutable en `entity_change_history`.
+        Requiere scope `moderation:write`.
+      operationId: updateRoadElement
+      parameters:
+        - name: elementType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [traffic_sign, enforcement_point, incident]
+        - name: elementId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IfMatchParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoadElementRequest"
+      responses:
+        "200":
+          description: Elemento actualizado con nueva versión e historial trazable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateRoadElementResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+
+  /v1/elements/{elementType}/{elementId}/corrections:
+    post:
+      tags: [Moderation & Elements, Community]
+      summary: Proponer corrección estructurada de un elemento vial por parte de un conductor
+      operationId: proposeElementCorrection
+      parameters:
+        - name: elementType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [traffic_sign, enforcement_point, incident]
+        - name: elementId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProposeCorrectionRequest"
+      responses:
+        "202":
+          description: Propuesta de corrección encolada para evaluación del Trust Engine / moderación.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorrectionAcceptedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/user/settings:
+    patch:
+      tags: [User & Vehicles, Moderation & Elements]
+      summary: Actualizar preferencias del usuario
+      operationId: updateUserSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserSettingsRequest"
+      responses:
+        "200":
+          description: Configuración actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/vehicles/{vehicleId}:
+    patch:
+      tags: [User & Vehicles, Moderation & Elements]
+      summary: Actualizar perfil físico o etiqueta ambiental DGT de un vehículo
+      operationId: updateVehicle
+      parameters:
+        - name: vehicleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVehicleRequest"
+      responses:
+        "200":
+          description: Vehículo actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/favorites/{favoriteId}:
+    patch:
+      tags: [User & Vehicles, Moderation & Elements]
+      summary: Actualizar un lugar favorito del usuario
+      operationId: updateFavorite
+      parameters:
+        - name: favoriteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFavoriteRequest"
+      responses:
+        "200":
+          description: Favorito actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoritePlace"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/offline/regions:
+    get:
+      tags: [Offline]
+      summary: Listar catálogo de regiones offline disponibles en España
+      description: |
+        Lista las regiones disponibles (CCAA/provincias y paquete nacional) con versión, tamaño,
+        checksum SHA-256 y fecha recomendada de actualización.
+      operationId: listOfflineRegions
+      responses:
+        "200":
+          description: Catálogo de paquetes regionales offline.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfflineRegionListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /v1/offline/regions/{regionCode}/manifest:
+    get:
+      tags: [Offline]
+      summary: Obtener manifiesto de descarga y verificación SHA-256 de una región
+      operationId: getOfflineRegionManifest
+      parameters:
+        - name: regionCode
+          in: path
+          required: true
+          description: Código regional ISO 3166-2:ES o ES-ALL (p. ej. ES-MD, ES-CT, ES-PV).
+          schema:
+            type: string
+            pattern: "^ES-[A-Z0-9]{2,3}$"
+      responses:
+        "200":
+          description: Manifiesto con artefactos, tamaños, checksums y atribución obligatoria.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfflineRegionManifest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/offline/regions/{regionCode}/download:
+    get:
+      tags: [Offline]
+      summary: Descargar paquete binario regional (soporta Range Requests resumibles)
+      operationId: downloadOfflineRegionPackage
+      parameters:
+        - name: regionCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^ES-[A-Z0-9]{2,3}$"
+        - name: version
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: Range
+          in: header
+          description: Rango de bytes HTTP para descargas resumibles (RFC 9110).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Archivo completo del paquete regional (.rgpkg).
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Package-Sha256:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "206":
+          description: Fragmento parcial de paquete regional para descarga resumible.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/routes/calculate:
+    post:
+      tags: [Routing]
+      summary: Calcular rutas comparables con restricciones físicas de vehículo y ZBE
+      description: |
+        Calcula hasta 3 alternativas comparables mediante Valhalla aplicando dimensiones del vehículo
+        (altura, anchura, longitud, peso, carga por eje, ADR), distintivo ambiental ZBE, incidencias SRTI
+        activas, guía de carriles y aviso explícito cuando existan tramos sin gálibo verificado en OSM.
+      operationId: calculateRoutes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteCalculateRequest"
+      responses:
+        "200":
+          description: Alternativas de ruta comparables con metadatos viales y ZBE.
+          headers:
+            X-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RouteCalculateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/stats/summary:
+    get:
+      tags: [Stats]
+      summary: Consultar resumen privado de estadísticas de conducción del usuario
+      operationId: getStatsSummary
+      parameters:
+        - name: from_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: vehicle_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Resumen privado agregado sin exposición competitiva.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsSummaryResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/stats/trips:
+    get:
+      tags: [Stats]
+      summary: Listar estadísticas detalladas por trayecto
+      operationId: listTripStats
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Página de estadísticas por trayecto.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripStatsListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/sync/delta:
+    get:
+      tags: [Sync & Realtime]
+      summary: Obtener cambios incrementales (delta) de elementos viales desde el último cursor
+      description: |
+        Devuelve altas, modificaciones y bajas lógicas de señales, radares/cámaras/controles e incidencias
+        desde `since_cursor` para mantener actualizada la base local sin re-descargar regiones completas.
+      operationId: getSyncDelta
+      parameters:
+        - name: since_cursor
+          in: query
+          required: true
+          schema:
+            type: string
+            description: Token de cursor opaco o timestamp ISO-8601 devuelto por la sincronización previa.
+        - name: region_code
+          in: query
+          schema:
+            type: string
+            pattern: "^ES-[A-Z0-9]{2,3}$"
+        - $ref: "#/components/parameters/BboxParamOptional"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 250
+      responses:
+        "200":
+          description: Lote delta incremental y nuevo cursor de continuación.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncDeltaResponse"
+        "304":
+          description: Sin cambios desde el ETag proporcionado.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/sync/batch:
+    post:
+      tags: [Sync & Realtime]
+      summary: Sincronizar lote de acciones offline acumuladas en Outbox
+      description: Procesa de forma idempotente confirmaciones, favoritos o estadísticas generadas sin cobertura.
+      operationId: postSyncBatch
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncBatchRequest"
+      responses:
+        "200":
+          description: Resultado ítem a ítem del procesamiento batch.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncBatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/stream/events:
+    get:
+      tags: [Sync & Realtime]
+      summary: Suscripción SSE (Server-Sent Events) de alertas críticas en tiempo real
+      description: |
+        Flujo unidireccional `text/event-stream` para incidencias críticas SRTI, avisos AEMET rojos y
+        actualizaciones de confianza en la región o corredor activo. Reconexión soportada con `Last-Event-ID`.
+      operationId: streamRealtimeEvents
+      parameters:
+        - $ref: "#/components/parameters/BboxParam"
+        - name: Last-Event-ID
+          in: header
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Flujo Server-Sent Events continuo.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: Eventos SSE formateados (event, id, retry, data JSON conforme a RealtimeStreamEvent).
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /v1/privacy/export-requests:
+    post:
+      tags: [Privacy (GDPR)]
+      summary: Solicitar exportación portable de datos personales (Art. 15 y 20 RGPD)
+      operationId: createGdprExportRequest
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GdprExportCreateRequest"
+      responses:
+        "202":
+          description: Solicitud de exportación aceptada para empaquetado asíncrono cifrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GdprRequestStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/privacy/export-requests/{requestId}:
+    get:
+      tags: [Privacy (GDPR)]
+      summary: Consultar estado y enlace temporal de descarga de exportación RGPD
+      operationId: getGdprExportRequest
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Estado de la exportación RGPD y URL firmada de descarga si está lista.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GdprRequestStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/privacy/erasure-requests:
+    post:
+      tags: [Privacy (GDPR)]
+      summary: Solicitar supresión total de cuenta y anonimización de trazas (Art. 17 RGPD)
+      operationId: createGdprErasureRequest
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GdprErasureCreateRequest"
+      responses:
+        "202":
+          description: Solicitud de supresión registrada con plazo legal máximo trazado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GdprRequestStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /v1/privacy/erasure-requests/{requestId}:
+    get:
+      tags: [Privacy (GDPR)]
+      summary: Consultar estado de ejecución del borrado RGPD
+      operationId: getGdprErasureRequest
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Estado de la solicitud de supresión.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GdprRequestStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /v1/privacy/consents:
+    put:
+      tags: [Privacy (GDPR)]
+      summary: Actualizar consentimientos granulares de privacidad
+      operationId: updateGdprConsents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GdprConsents"
+      responses:
+        "200":
+          description: Consentimientos actualizados.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GdprConsents"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT firmado (EdDSA/RS256) emitido por el servicio de identidad de ROADGUARD.
+
+  headers:
+    RateLimitLimit:
+      description: Número máximo de peticiones permitidas en la ventana actual.
+      schema:
+        type: integer
+    RateLimitRemaining:
+      description: Peticiones restantes en la ventana actual.
+      schema:
+        type: integer
+    RateLimitReset:
+      description: Segundos Unix epoch o segundos restantes hasta el reinicio de la ventana.
+      schema:
+        type: integer
+    RetryAfter:
+      description: Segundos recomendados antes de reintentar tras un 429.
+      schema:
+        type: integer
+
+  parameters:
+    BboxParam:
+      name: bbox
+      in: query
+      required: true
+      description: Caja delimitadora WGS84 `minLon,minLat,maxLon,maxLat`.
+      schema:
+        type: string
+        pattern: "^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$"
+    BboxParamOptional:
+      name: bbox
+      in: query
+      required: false
+      description: Caja delimitadora opcional WGS84 `minLon,minLat,maxLon,maxLat`.
+      schema:
+        type: string
+        pattern: "^-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?,-?\\d+(\\.\\d+)?$"
+    IdempotencyKeyParam:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clave UUIDv4 generada por el cliente para garantizar idempotencia en reintentos.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+    IfMatchParam:
+      name: If-Match
+      in: header
+      required: true
+      description: Versión o ETag actual del recurso para control de concurrencia optimista.
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: Parámetros o cuerpo JSON inválidos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Token Bearer ausente, expirado o inválido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Permisos insuficientes o suscripción requerida para función avanzada (nunca para alertas básicas de seguridad).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Recurso no encontrado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Conflict:
+      description: Conflicto por duplicado, voto repetido o Idempotency-Key reutilizada con carga distinta.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    PreconditionFailed:
+      description: Fallo de concurrencia optimista (ETag / versión obsoleta).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    UnprocessableEntity:
+      description: Regla de negocio o validación anti-abuso rechazada (p. ej. salto cinemático imposible o distancia excesiva al evento).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    TooManyRequests:
+      description: Límite de peticiones excedido.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+        X-RateLimit-Limit:
+          $ref: "#/components/headers/RateLimitLimit"
+        X-RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimitRemaining"
+        X-RateLimit-Reset:
+          $ref: "#/components/headers/RateLimitReset"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+  schemas:
+    ProblemDetails:
+      type: object
+      description: Formato RFC 9457 para respuestas de error estandarizadas.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        error_code:
+          type: string
+
+    GeoPoint:
+      type: object
+      required: [lat, lon]
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        lon:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+
+    SourceCategory:
+      type: string
+      enum: [OFFICIAL, OPEN_MAP, COMMUNITY, INFERRED, VISUAL_AI]
+
+    VerificationStatus:
+      type: string
+      enum: [VERIFIED, PENDING, DISPUTED, EXPIRED, REJECTED]
+
+    LifecycleStatus:
+      type: string
+      enum: [ACTIVE, TEMPORARY, INACTIVE, ARCHIVED]
+
+    EnforcementCategory:
+      type: string
+      enum: [RADAR, CAMERA, CONTROL]
+
+    EnforcementSubtype:
+      type: string
+      enum:
+        - RADAR_FIXED
+        - RADAR_SECTION_START
+        - RADAR_SECTION_END
+        - RADAR_RED_LIGHT
+        - RADAR_MOBILE_REPORTED
+        - CAMERA_TRAFFIC_DGT
+        - CAMERA_SEATBELT_PHONE
+        - CAMERA_OCR_ZBE
+        - CONTROL_POLICE
+        - CONTROL_ALCOHOL_DRUGS
+        - CONTROL_WEIGHT_ADR
+        - CONTROL_ZBE_BOUNDARY
+
+    DgtEnvLabel:
+      type: string
+      enum: ["0", "ECO", "C", "B", "NONE"]
+
+    TrustMetadata:
+      type: object
+      required:
+        - source_code
+        - source_name
+        - source_category
+        - attribution_text
+        - source_updated_at
+        - verification_status
+        - lifecycle_status
+        - confidence_score
+        - version
+      properties:
+        source_code:
+          type: string
+        source_name:
+          type: string
+        source_category:
+          $ref: "#/components/schemas/SourceCategory"
+        attribution_text:
+          type: string
+        source_updated_at:
+          type: string
+          format: date-time
+        verified_at:
+          type: ["string", "null"]
+          format: date-time
+        verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        lifecycle_status:
+          $ref: "#/components/schemas/LifecycleStatus"
+        confidence_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        version:
+          type: integer
+          minimum: 1
+
+    TrafficSignItem:
+      type: object
+      required: [id, es_sign_code, sign_family, speed_limit_origin, location, trust]
+      properties:
+        id:
+          type: string
+          format: uuid
+        es_sign_code:
+          type: string
+          description: Código oficial español (p. ej. ES:R-301:100, ES:R-100, ES:P-18, ES:S-17).
+        sign_family:
+          type: string
+          enum: [SPEED_LIMIT, PROHIBITION, WARNING, PRIORITY, INDICATION, OBLIGATION]
+        osm_highway_tag:
+          type: ["string", "null"]
+        maxspeed_kmh:
+          type: ["integer", "null"]
+          minimum: 5
+          maximum: 130
+          description: Null si no consta límite verificado (Regla RV-01).
+        speed_limit_origin:
+          type: string
+          enum: [NONE, VERIFIED_SIGN, OSM_MAXSPEED, OFFICIAL_VARIABLE, VISUAL_AI_CANDIDATE]
+        conditional_rule:
+          type: ["string", "null"]
+        road_way_ref:
+          type: ["string", "null"]
+        bearing_deg:
+          type: ["integer", "null"]
+          minimum: 0
+          maximum: 359
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        trust:
+          $ref: "#/components/schemas/TrustMetadata"
+
+    TrafficSignListResponse:
+      type: object
+      required: [items, count, disclaimer_es]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrafficSignItem"
+        count:
+          type: integer
+        disclaimer_es:
+          type: string
+          default: La señalización física en la vía prevalece siempre sobre los datos digitales.
+
+    EnforcementPointItem:
+      type: object
+      required: [id, device_category, device_subtype, is_invive_zone, location, trust]
+      properties:
+        id:
+          type: string
+          format: uuid
+        device_category:
+          $ref: "#/components/schemas/EnforcementCategory"
+        device_subtype:
+          $ref: "#/components/schemas/EnforcementSubtype"
+        paired_point_id:
+          type: ["string", "null"]
+          format: uuid
+        is_invive_zone:
+          type: boolean
+        road_code:
+          type: ["string", "null"]
+        kilometer_point_km:
+          type: ["number", "null"]
+        speed_limit_kmh:
+          type: ["integer", "null"]
+          description: Exclusivo para categoría RADAR; siempre null en CAMERA y CONTROL.
+        camera_purpose_note:
+          type: ["string", "null"]
+          description: Exclusivo para categoría CAMERA.
+        control_scope_note:
+          type: ["string", "null"]
+          description: Exclusivo para categoría CONTROL.
+        bearing_deg:
+          type: ["integer", "null"]
+          minimum: 0
+          maximum: 359
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        section_path:
+          type: ["array", "null"]
+          items:
+            $ref: "#/components/schemas/GeoPoint"
+        trust:
+          $ref: "#/components/schemas/TrustMetadata"
+
+    EnforcementPointListResponse:
+      type: object
+      required: [items, count]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnforcementPointItem"
+        count:
+          type: integer
+
+    CreateReportRequest:
+      type: object
+      required: [report_category, location, bearing_deg, captured_at]
+      properties:
+        report_category:
+          type: string
+          enum:
+            - MOBILE_RADAR
+            - POLICE_CONTROL
+            - ACCIDENT
+            - ROADWORK
+            - CONGESTION
+            - OBSTACLE
+            - SIGN_DISCREPANCY
+            - CAMERA_REPORT
+        target_device_category:
+          type: ["string", "null"]
+          enum: [RADAR, CAMERA, CONTROL, null]
+        proposed_maxspeed_kmh:
+          type: ["integer", "null"]
+          minimum: 10
+          maximum: 130
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        bearing_deg:
+          type: integer
+          minimum: 0
+          maximum: 359
+        reporter_speed_kmh:
+          type: ["number", "null"]
+          minimum: 0
+          maximum: 250
+        captured_at:
+          type: string
+          format: date-time
+        note_es:
+          type: ["string", "null"]
+          maxLength: 240
+
+    CommunityReportResponse:
+      type: object
+      required: [report_id, moderation_status, initial_confidence, expires_at]
+      properties:
+        report_id:
+          type: string
+          format: uuid
+        moderation_status:
+          type: string
+          enum: [OPEN, PROMOTED, MERGED, REJECTED_ABUSE]
+        promoted_incident_id:
+          type: ["string", "null"]
+          format: uuid
+        initial_confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        expires_at:
+          type: string
+          format: date-time
+
+    CreateConfirmationRequest:
+      type: object
+      required: [vote, voter_location, captured_at]
+      properties:
+        vote:
+          type: string
+          enum: [STILL_PRESENT, RESOLVED, INCORRECT_LOCATION, WRONG_TYPE]
+        voter_location:
+          $ref: "#/components/schemas/GeoPoint"
+        captured_at:
+          type: string
+          format: date-time
+
+    ConfirmationResultResponse:
+      type: object
+      required: [confirmation_id, target_id, updated_confidence_score, updated_verification_status, updated_lifecycle_status]
+      properties:
+        confirmation_id:
+          type: string
+          format: uuid
+        target_id:
+          type: string
+          format: uuid
+        updated_confidence_score:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        updated_verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        updated_lifecycle_status:
+          $ref: "#/components/schemas/LifecycleStatus"
+
+    UpdateRoadElementRequest:
+      type: object
+      properties:
+        verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        lifecycle_status:
+          $ref: "#/components/schemas/LifecycleStatus"
+        maxspeed_kmh:
+          type: ["integer", "null"]
+          minimum: 5
+          maximum: 130
+        valid_to:
+          type: ["string", "null"]
+          format: date-time
+        change_reason:
+          type: string
+          minLength: 3
+          maxLength: 160
+
+    UpdateRoadElementResponse:
+      type: object
+      required: [element_id, element_type, version, verification_status, lifecycle_status, confidence_score, history_entry_id]
+      properties:
+        element_id:
+          type: string
+          format: uuid
+        element_type:
+          type: string
+          enum: [traffic_sign, enforcement_point, incident]
+        version:
+          type: integer
+        verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        lifecycle_status:
+          $ref: "#/components/schemas/LifecycleStatus"
+        confidence_score:
+          type: number
+          format: float
+        history_entry_id:
+          type: integer
+
+    ProposeCorrectionRequest:
+      type: object
+      required: [correction_type, reporter_location]
+      properties:
+        correction_type:
+          type: string
+          enum: [WRONG_SPEED_LIMIT, REMOVED_SIGN_OR_DEVICE, WRONG_DIRECTION, WRONG_CATEGORY_CAMERA_VS_RADAR, OTHER]
+        proposed_maxspeed_kmh:
+          type: ["integer", "null"]
+          minimum: 10
+          maximum: 130
+        proposed_device_category:
+          type: ["string", "null"]
+          enum: [RADAR, CAMERA, CONTROL, null]
+        reporter_location:
+          $ref: "#/components/schemas/GeoPoint"
+        comment_es:
+          type: ["string", "null"]
+          maxLength: 240
+
+    CorrectionAcceptedResponse:
+      type: object
+      required: [correction_id, status]
+      properties:
+        correction_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [QUEUED_FOR_TRUST_REVIEW]
+
+    UserSettings:
+      type: object
+      required: [language_code, alert_audio_mode, bluetooth_channel, radar_alert_distance_m, show_inferred_layers, show_generic_rgc_hint, road_ai_enabled, collect_trip_stats]
+      properties:
+        language_code:
+          type: string
+          example: es-ES
+        alert_audio_mode:
+          type: string
+          enum: [FULL_VOICE, CHIMES_ONLY, OVERSPEED_ONLY, VISUAL_ONLY]
+        bluetooth_channel:
+          type: string
+          enum: [A2DP_DUCKING, HFP_SCO, PHONE_SPEAKER]
+        radar_alert_distance_m:
+          type: integer
+          minimum: 150
+          maximum: 2000
+        show_inferred_layers:
+          type: boolean
+        show_generic_rgc_hint:
+          type: boolean
+        road_ai_enabled:
+          type: boolean
+        collect_trip_stats:
+          type: boolean
+
+    UpdateUserSettingsRequest:
+      type: object
+      properties:
+        alert_audio_mode:
+          type: string
+          enum: [FULL_VOICE, CHIMES_ONLY, OVERSPEED_ONLY, VISUAL_ONLY]
+        bluetooth_channel:
+          type: string
+          enum: [A2DP_DUCKING, HFP_SCO, PHONE_SPEAKER]
+        radar_alert_distance_m:
+          type: integer
+          minimum: 150
+          maximum: 2000
+        show_inferred_layers:
+          type: boolean
+        show_generic_rgc_hint:
+          type: boolean
+        road_ai_enabled:
+          type: boolean
+        collect_trip_stats:
+          type: boolean
+
+    VehicleProfile:
+      type: object
+      required: [id, alias, vehicle_type, adr_hazmat, dgt_env_label, is_default]
+      properties:
+        id:
+          type: string
+          format: uuid
+        alias:
+          type: string
+        vehicle_type:
+          type: string
+          enum: [CAR, MOTORCYCLE, VAN, TRUCK, CAMPER]
+        height_cm:
+          type: ["integer", "null"]
+          minimum: 80
+          maximum: 500
+        width_cm:
+          type: ["integer", "null"]
+          minimum: 50
+          maximum: 350
+        length_cm:
+          type: ["integer", "null"]
+          minimum: 120
+          maximum: 2600
+        weight_kg:
+          type: ["integer", "null"]
+          minimum: 100
+          maximum: 60000
+        axle_load_kg:
+          type: ["integer", "null"]
+          minimum: 50
+          maximum: 15000
+        adr_hazmat:
+          type: boolean
+        dgt_env_label:
+          $ref: "#/components/schemas/DgtEnvLabel"
+        is_default:
+          type: boolean
+
+    UpdateVehicleRequest:
+      type: object
+      properties:
+        alias:
+          type: string
+          maxLength: 80
+        height_cm:
+          type: ["integer", "null"]
+          minimum: 80
+          maximum: 500
+        width_cm:
+          type: ["integer", "null"]
+          minimum: 50
+          maximum: 350
+        length_cm:
+          type: ["integer", "null"]
+          minimum: 120
+          maximum: 2600
+        weight_kg:
+          type: ["integer", "null"]
+          minimum: 100
+          maximum: 60000
+        axle_load_kg:
+          type: ["integer", "null"]
+          minimum: 50
+          maximum: 15000
+        adr_hazmat:
+          type: boolean
+        dgt_env_label:
+          $ref: "#/components/schemas/DgtEnvLabel"
+        is_default:
+          type: boolean
+
+    FavoritePlace:
+      type: object
+      required: [id, label, category, location]
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        category:
+          type: string
+          enum: [HOME, WORK, CHARGING, PARKING, CUSTOM]
+        address_text:
+          type: ["string", "null"]
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+
+    UpdateFavoriteRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 100
+        category:
+          type: string
+          enum: [HOME, WORK, CHARGING, PARKING, CUSTOM]
+        address_text:
+          type: ["string", "null"]
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+
+    OfflineRegionSummary:
+      type: object
+      required: [region_code, name_es, package_version, size_bytes, sha256_checksum, published_at, recommended_refresh_at]
+      properties:
+        region_code:
+          type: string
+        name_es:
+          type: string
+        package_version:
+          type: string
+        size_bytes:
+          type: integer
+          format: int64
+        sha256_checksum:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        published_at:
+          type: string
+          format: date-time
+        recommended_refresh_at:
+          type: string
+          format: date-time
+
+    OfflineRegionListResponse:
+      type: object
+      required: [regions, attributions]
+      properties:
+        regions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OfflineRegionSummary"
+        attributions:
+          type: array
+          items:
+            type: string
+
+    OfflineRegionManifest:
+      type: object
+      required: [region_code, name_es, package_version, size_bytes, sha256_checksum, download_url, includes, attributions]
+      properties:
+        region_code:
+          type: string
+        name_es:
+          type: string
+        package_version:
+          type: string
+        size_bytes:
+          type: integer
+          format: int64
+        sha256_checksum:
+          type: string
+        download_url:
+          type: string
+          format: uri
+        includes:
+          type: object
+          required: [vector_tiles, routing_tiles, signs_and_radars_sqlite]
+          properties:
+            vector_tiles:
+              type: boolean
+            routing_tiles:
+              type: boolean
+            signs_and_radars_sqlite:
+              type: boolean
+        attributions:
+          type: array
+          items:
+            type: string
+
+    InlineVehicleConstraints:
+      type: object
+      required: [vehicle_type]
+      properties:
+        vehicle_type:
+          type: string
+          enum: [CAR, MOTORCYCLE, VAN, TRUCK, CAMPER]
+        height_cm:
+          type: ["integer", "null"]
+          minimum: 80
+          maximum: 500
+        width_cm:
+          type: ["integer", "null"]
+          minimum: 50
+          maximum: 350
+        length_cm:
+          type: ["integer", "null"]
+          minimum: 120
+          maximum: 2600
+        weight_kg:
+          type: ["integer", "null"]
+          minimum: 100
+          maximum: 60000
+        axle_load_kg:
+          type: ["integer", "null"]
+          minimum: 50
+          maximum: 15000
+        adr_hazmat:
+          type: boolean
+          default: false
+        dgt_env_label:
+          $ref: "#/components/schemas/DgtEnvLabel"
+
+    RouteCalculateRequest:
+      type: object
+      required: [origin, destination]
+      properties:
+        origin:
+          $ref: "#/components/schemas/GeoPoint"
+        destination:
+          $ref: "#/components/schemas/GeoPoint"
+        waypoints:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/GeoPoint"
+        vehicle_profile_id:
+          type: ["string", "null"]
+          format: uuid
+        inline_vehicle:
+          $ref: "#/components/schemas/InlineVehicleConstraints"
+        preferences:
+          type: object
+          properties:
+            max_alternatives:
+              type: integer
+              minimum: 1
+              maximum: 3
+              default: 3
+            avoid_tolls:
+              type: boolean
+              default: false
+            avoid_ferries:
+              type: boolean
+              default: false
+            avoid_unpaved:
+              type: boolean
+              default: true
+            avoid_restricted_zbe:
+              type: boolean
+              default: true
+            include_lane_guidance:
+              type: boolean
+              default: true
+
+    RouteManeuver:
+      type: object
+      required: [step_index, instruction_es, maneuver_type, distance_m, duration_s, location]
+      properties:
+        step_index:
+          type: integer
+        instruction_es:
+          type: string
+        maneuver_type:
+          type: string
+        road_refs:
+          type: array
+          items:
+            type: string
+        signpost_text:
+          type: ["string", "null"]
+        lanes:
+          type: array
+          items:
+            type: object
+            required: [valid, active, directions]
+            properties:
+              valid:
+                type: boolean
+              active:
+                type: boolean
+              directions:
+                type: array
+                items:
+                  type: string
+        distance_m:
+          type: integer
+        duration_s:
+          type: integer
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+
+    RouteAlternative:
+      type: object
+      required:
+        - route_id
+        - profile_mode
+        - distance_m
+        - duration_s
+        - toll_estimated
+        - geometry_polyline6
+        - zbe_warnings
+        - missing_restriction_warnings
+        - enforcement_summary
+        - maneuvers
+      properties:
+        route_id:
+          type: string
+          format: uuid
+        profile_mode:
+          type: string
+          enum: [FASTEST, SHORTEST, ECONOMIC, NO_TOLLS, TRUCK_SAFE]
+        distance_m:
+          type: integer
+        duration_s:
+          type: integer
+        toll_estimated:
+          type: boolean
+        geometry_polyline6:
+          type: string
+        zbe_warnings:
+          type: array
+          items:
+            type: object
+            required: [zbe_name, access_status, source_updated_at]
+            properties:
+              zbe_name:
+                type: string
+              access_status:
+                type: string
+                enum: [PERMITTED, RESTRICTED_PROHIBITED, CONDITIONAL, PENDING_VERIFICATION]
+              source_updated_at:
+                type: string
+                format: date-time
+        missing_restriction_warnings:
+          type: array
+          description: Advierte explícitamente si algún tramo carece de dato maxheight/maxweight verificado en OSM.
+          items:
+            type: string
+        enforcement_summary:
+          type: object
+          required: [radars_count, cameras_count, controls_count, invive_segments_count]
+          properties:
+            radars_count:
+              type: integer
+            cameras_count:
+              type: integer
+            controls_count:
+              type: integer
+            invive_segments_count:
+              type: integer
+        maneuvers:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteManeuver"
+
+    RouteCalculateResponse:
+      type: object
+      required: [routing_engine, generated_at, alternatives]
+      properties:
+        routing_engine:
+          type: string
+          enum: [VALHALLA_SERVER]
+        generated_at:
+          type: string
+          format: date-time
+        alternatives:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/RouteAlternative"
+
+    StatsSummaryResponse:
+      type: object
+      required: [from_date, to_date, total_trips, total_distance_m, total_duration_s, avg_speed_kmh, alerts_encountered]
+      properties:
+        from_date:
+          type: string
+          format: date
+        to_date:
+          type: string
+          format: date
+        total_trips:
+          type: integer
+        total_distance_m:
+          type: integer
+        total_duration_s:
+          type: integer
+        avg_speed_kmh:
+          type: number
+        verified_limit_compliance_pct:
+          type: ["number", "null"]
+        verified_limit_coverage_pct:
+          type: ["number", "null"]
+        alerts_encountered:
+          type: integer
+
+    TripStatItem:
+      type: object
+      required: [trip_id, started_at, distance_m, duration_s, avg_speed_kmh, alerts_encountered]
+      properties:
+        trip_id:
+          type: string
+          format: uuid
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: ["string", "null"]
+          format: date-time
+        distance_m:
+          type: integer
+        duration_s:
+          type: integer
+        avg_speed_kmh:
+          type: number
+        verified_limit_compliance_pct:
+          type: ["number", "null"]
+        verified_limit_coverage_pct:
+          type: ["number", "null"]
+        alerts_encountered:
+          type: integer
+
+    TripStatsListResponse:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripStatItem"
+        next_cursor:
+          type: ["string", "null"]
+
+    IncidentItem:
+      type: object
+      required: [id, incident_type, severity, title_es, location, valid_from, trust]
+      properties:
+        id:
+          type: string
+          format: uuid
+        incident_type:
+          type: string
+          enum:
+            - ACCIDENT
+            - ROADWORK
+            - CONGESTION
+            - OBSTACLE
+            - WRONG_WAY_DRIVER
+            - ROAD_CLOSURE
+            - WEATHER_AEMET
+            - PMV_WARNING
+            - ZBE_RESTRICTION
+            - OTHER_SRTI
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        title_es:
+          type: string
+        description_es:
+          type: ["string", "null"]
+        road_code:
+          type: ["string", "null"]
+        aemet_level:
+          type: ["string", "null"]
+          enum: [GREEN, YELLOW, ORANGE, RED, null]
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        valid_from:
+          type: string
+          format: date-time
+        valid_to:
+          type: ["string", "null"]
+          format: date-time
+        trust:
+          $ref: "#/components/schemas/TrustMetadata"
+
+    IncidentListResponse:
+      type: object
+      required: [items, count]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncidentItem"
+        count:
+          type: integer
+
+    SyncDeltaResponse:
+      type: object
+      required: [next_cursor, has_more, signs_upserted, enforcement_upserted, incidents_upserted, deleted_ids]
+      properties:
+        next_cursor:
+          type: string
+        has_more:
+          type: boolean
+        signs_upserted:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrafficSignItem"
+        enforcement_upserted:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnforcementPointItem"
+        incidents_upserted:
+          type: array
+          items:
+            $ref: "#/components/schemas/IncidentItem"
+        deleted_ids:
+          type: array
+          items:
+            type: object
+            required: [entity_type, id]
+            properties:
+              entity_type:
+                type: string
+                enum: [traffic_sign, enforcement_point, incident]
+              id:
+                type: string
+                format: uuid
+
+    SyncBatchRequest:
+      type: object
+      required: [operations]
+      properties:
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [op_id, op_type, payload, captured_at]
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              op_type:
+                type: string
+                enum: [CONFIRMATION, FAVORITE_UPSERT, TRIP_STAT_UPLOAD]
+              payload:
+                type: object
+                additionalProperties: true
+              captured_at:
+                type: string
+                format: date-time
+
+    SyncBatchResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            required: [op_id, status]
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              status:
+                type: string
+                enum: [APPLIED, DUPLICATE_IGNORED, REJECTED]
+              error_detail:
+                type: ["string", "null"]
+
+    GdprExportCreateRequest:
+      type: object
+      required: [format]
+      properties:
+        format:
+          type: string
+          enum: [JSON, ZIP_JSON_GPX]
+          default: JSON
+
+    GdprErasureCreateRequest:
+      type: object
+      required: [confirm_account_deletion]
+      properties:
+        confirm_account_deletion:
+          type: boolean
+          const: true
+        reason:
+          type: ["string", "null"]
+          maxLength: 200
+
+    GdprRequestStatus:
+      type: object
+      required: [request_id, request_type, status, requested_at]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        request_type:
+          type: string
+          enum: [EXPORT, ERASURE]
+        status:
+          type: string
+          enum: [ACCEPTED, PROCESSING, COMPLETED, FAILED]
+        requested_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: ["string", "null"]
+          format: date-time
+        download_url:
+          type: ["string", "null"]
+          format: uri
+        download_expires_at:
+          type: ["string", "null"]
+          format: date-time
+
+    GdprConsents:
+      type: object
+      required: [telemetry_agg, trip_stats, road_ai_meta]
+      properties:
+        telemetry_agg:
+          type: boolean
+        trip_stats:
+          type: boolean
+        road_ai_meta:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ROADGUARD GPS</string>
+
+    <!-- Primary navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_navigation">HUD</string>
+    <string name="nav_routes">Routes</string>
+    <string name="nav_signals">Signs</string>
+    <string name="nav_community">Community</string>
+    <string name="nav_services">Services</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_privacy">Privacy</string>
+
+    <!-- Legal & simulation transparency -->
+    <string name="legal_primacy_notice">Physical signs and officers take precedence over the navigator.</string>
+    <string name="demo_simulation_badge">Demo mode · simulated data</string>
+    <string name="driving_lock_notice">Editing locked while driving (&gt; 10 km/h)</string>
+    <string name="driving_lock_action_return">Return to Navigation</string>
+
+    <!-- Location permissions -->
+    <string name="location_permission_title">Location required for GPS guidance</string>
+    <string name="location_permission_rationale">ROADGUARD GPS uses your location solely to display your real speed, road speed limits, and road safety alerts. No continuous history is recorded by default.</string>
+    <string name="location_permission_grant">Grant location permission</string>
+    <string name="location_permission_granted">Location permitted</string>
+
+    <!-- Home screen -->
+    <string name="home_headline">Route co-pilot</string>
+    <string name="home_subtitle">Speed limits, cameras, and alerts with source and confidence.</string>
+    <string name="home_start_navigation">Start HUD Navigation</string>
+    <string name="home_active_profile">Active road profile</string>
+    <string name="home_connectivity_online">Online</string>
+    <string name="home_connectivity_offline">Offline · Local mode</string>
+    <string name="home_background_active">Background active</string>
+    <string name="home_background_inactive">Background stopped</string>
+    <string name="home_location_searching">Searching for GPS…</string>
+    <string name="home_location_active">GPS location active · ±%1$d m</string>
+    <string name="home_location_stopped">GPS stopped</string>
+
+    <!-- Navigation HUD & Speedometer -->
+    <string name="speed_unit_kmh">km/h</string>
+    <string name="speed_unknown_symbol">--</string>
+    <string name="speed_unknown_label">Unknown limit</string>
+    <string name="speed_limit_general">General limit</string>
+    <string name="speed_limit_specific">Posted sign limit</string>
+    <string name="speed_limit_temporary">Temporary roadworks limit</string>
+    <string name="speed_limit_variable">Variable gantry limit</string>
+    <string name="speed_within_legal">Within legal limit</string>
+    <string name="speed_within_margin">Within tolerance margin (+%1$d km/h)</string>
+    <string name="speed_over_margin">Over alert threshold (+%1$d km/h)</string>
+    <string name="gps_signal_lost">GPS signal lost · Speed unavailable</string>
+    <string name="gps_accuracy_fmt">GPS ±%1$d m</string>
+    <string name="next_radar_title">Next speed camera</string>
+    <string name="next_sign_title">Next road sign</string>
+    <string name="no_upcoming_alerts">No upcoming alerts on this segment</string>
+
+    <!-- MapLibre Map -->
+    <string name="map_recenter">Recenter map on my position</string>
+    <string name="map_fit_route">Show full route</string>
+    <string name="nav_stop_route">End route</string>
+    <string name="map_osm_attribution">© OpenStreetMap contributors</string>
+    <string name="map_action_route">Route</string>
+
+    <!-- Strict Speed Camera vs CCTV vs Sign differentiation -->
+    <string name="category_radar">SPEED CAMERA</string>
+    <string name="category_camera">TRAFFIC CCTV · DOES NOT MEASURE SPEED</string>
+    <string name="category_control">TRAFFIC / LEZ CONTROL</string>
+    <string name="sign_stop">Mandatory STOP (R-2)</string>
+    <string name="sign_give_way">Give Way / Yield (R-1)</string>
+    <string name="sign_pedestrian">Pedestrian crossing (S-13 / P-20)</string>
+    <string name="sign_traffic_light">Traffic signal ahead (P-3)</string>
+    <string name="sign_speed_limit">Maximum speed limit (R-301)</string>
+    <string name="sign_danger">Road hazard ahead (P-*)</string>
+    <string name="sign_other">Road sign</string>
+
+    <!-- Short labels for the sign list -->
+    <string name="sign_row_stop">STOP</string>
+    <string name="sign_row_give_way">Give way</string>
+    <string name="sign_row_pedestrian">Pedestrian crossing</string>
+    <string name="sign_row_traffic_light">Traffic light</string>
+    <string name="sign_row_speed_limit">Limit %1$d km/h</string>
+    <string name="sign_row_speed_limit_unknown">Speed limit</string>
+    <string name="sign_row_danger">Hazard</string>
+    <string name="sign_row_other">Sign</string>
+    <string name="sign_row_radar">Speed camera</string>
+    <string name="sign_row_camera">Traffic CCTV</string>
+    <string name="sign_row_control">Control / LEZ</string>
+
+    <!-- Confidence & Sources -->
+    <string name="verification_confirmed">Confirmed</string>
+    <string name="verification_pending">Pending</string>
+    <string name="verification_inferred">Inferred</string>
+    <string name="source_official">Official traffic authority</string>
+    <string name="source_open_map">OpenStreetMap</string>
+    <string name="source_community">Community</string>
+    <string name="source_inferred">Predictive model</string>
+    <string name="source_visual_ai">On-device ROAD AI</string>
+
+    <!-- Search & Route Comparator (Phase 1/4) -->
+    <string name="search_routes_title">Search &amp; Route Comparator</string>
+    <string name="search_hint">Address, coordinates, or point of interest…</string>
+    <string name="search_action">Search</string>
+    <string name="favorites_title">Favorites &amp; recents</string>
+    <string name="routes_comparator_title">Route comparison</string>
+    <string name="routes_consumption_disclaimer">Estimated use for this vehicle and route.</string>
+    <string name="routes_select_button">Select route in HUD</string>
+
+    <!-- Signs, ROADGUARD PREDICT & ROAD AI (Phase 2/5) -->
+    <string name="signals_predict_title">Signs and anticipation</string>
+    <string name="signals_catalog_title">Signs on this road</string>
+    <string name="predict_section_title">Anticipation</string>
+
+    <!-- Community & Hazards (Phase 3) -->
+    <string name="community_title">Hazards &amp; Road Community</string>
+    <string name="community_safety_scope">Road safety reports only.</string>
+    <string name="community_report_button">Submit report</string>
+    <string name="community_confirm_there">Still there</string>
+    <string name="community_confirm_gone">Cleared</string>
+
+    <!-- Services, Road Stats, Offline Maps, Vehicles & Plans (Phase 4/6) -->
+    <string name="services_hub_title">Services, Stats, Offline, Vehicles &amp; Plans</string>
+    <string name="tab_services">Services</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_offline">Offline</string>
+    <string name="tab_vehicles">Vehicles</string>
+    <string name="tab_plans">Plans</string>
+    <string name="services_no_inventory_disclaimer">No live prices or parking space counts.</string>
+    <string name="stats_neutral_disclaimer">Summary of your trips.</string>
+    <string name="offline_sha_label">SHA-256 integrity check</string>
+    <string name="plans_safety_free_guarantee">Safety alerts are always free.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Alert Settings</string>
+    <string name="settings_profiles_title">Road profile</string>
+    <string name="settings_theme_dark">Dark mode (Night Asphalt)</string>
+    <string name="settings_margins_title">Speed alert margin (km/h)</string>
+    <string name="settings_distance_title">Alert lead distance</string>
+    <string name="settings_distance_auto">Automatic (speed-based)</string>
+    <string name="settings_categories_title">Alert categories</string>
+    <string name="settings_cat_radar">Speed cameras</string>
+    <string name="settings_cat_camera">Traffic cameras (non-speed)</string>
+    <string name="settings_cat_control">Controls &amp; LEZ</string>
+    <string name="settings_cat_signs">STOP, Yield, Crossings &amp; Signals</string>
+    <string name="settings_cat_inferred">Inferred / predictive cues</string>
+    <string name="settings_background_tracking">Background tracking (active notification)</string>
+    <string name="settings_demo_simulation">Demo mode</string>
+
+    <!-- Privacy -->
+    <string name="privacy_title">Privacy &amp; GDPR</string>
+    <string name="privacy_default_principle">By default, ROADGUARD GPS does NOT continuously record your location or store permanent trip history.</string>
+    <string name="privacy_history_toggle">Save temporary local history (off by default)</string>
+    <string name="privacy_continuous_toggle">Continuous background recording (off by default)</string>
+    <string name="privacy_telemetry_toggle">Anonymous aggregated telemetry (Opt-in)</string>
+    <string name="privacy_export_json">Export GDPR summary (JSON)</string>
+    <string name="privacy_clear_history">Clear local history now</string>
+    <string name="privacy_cleared_feedback">Local history deleted from device.</string>
+</resources>
