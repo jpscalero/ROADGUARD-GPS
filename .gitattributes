@@ -1,0 +1,20 @@
+# Normalización de finales de línea multiplataforma (Windows / Linux / macOS)
+* text=auto eol=lf
+
+# Scripts shell y Gradle wrapper Unix siempre con LF
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Scripts Windows siempre con CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Archivos binarios (sin conversión de finales de línea)
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.apk binary
+*.aab binary

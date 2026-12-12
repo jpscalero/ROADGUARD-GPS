@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="ROADGUARD GPS Diagrama de Arquitectura">
+  <defs>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22C55E"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+
+  <!-- Lienzo base Noche Asfalto -->
+  <rect width="1200" height="460" rx="20" fill="#0B0F14"/>
+  <rect x="2" y="2" width="1196" height="456" rx="19" fill="none" stroke="#1F2937" stroke-width="2"/>
+
+  <!-- Cabecera -->
+  <text x="34" y="42" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="21" font-weight="800">
+    ROADGUARD GPS — Arquitectura Modular (Fases 1–6)
+  </text>
+
+  <rect x="650" y="18" width="518" height="32" rx="16" fill="#052E16" stroke="#22C55E" stroke-width="1.5"/>
+  <circle cx="670" cy="34" r="4.5" fill="#22C55E"/>
+  <text x="684" y="39" fill="#22C55E" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12.5" font-weight="700">
+    Privacidad RGPD local · Prevalece siempre la señalización física (art. 18 RGC)
+  </text>
+
+  <!-- Títulos de Columnas -->
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="0.9">
+    <text x="34" y="74" fill="#38BDF8">1. CLIENTES Y CONDUCCIÓN (OFFLINE-FIRST)</text>
+    <text x="434" y="74" fill="#22C55E">2. BACKEND MODULAR (PYTHON + POSTGIS + REDIS)</text>
+    <text x="848" y="74" fill="#F59E0B">3. FUENTES OFICIALES Y ABIERTAS</text>
+  </g>
+
+  <!-- COLUMNA 1: CLIENTES -->
+  <!-- Tarjeta Android -->
+  <rect x="34" y="88" width="346" height="118" rx="14" fill="#111827" stroke="#38BDF8" stroke-width="1.8"/>
+  <circle cx="54" cy="112" r="5" fill="#22C55E"/>
+  <text x="68" y="117" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800">
+    Android Nativo (Fases 1–5)
+  </text>
+  <text x="50" y="142" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13">
+    • Android Compose + MapLibre 13.8 + :core-navigation
+  </text>
+  <text x="50" y="164" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13">
+    • :road-ai (LiteRT local, 0 vídeo en nube) + :watchdog
+  </text>
+  <text x="50" y="186" fill="#38BDF8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12.5" font-weight="700">
+    • Android Auto (CarAppService) + OBD-II Solo Lectura
+  </text>
+
+  <!-- Tarjeta iOS -->
+  <rect x="34" y="218" width="346" height="84" rx="14" fill="#111827" stroke="#1F2937" stroke-width="1.8"/>
+  <circle cx="54" cy="242" r="5" fill="#38BDF8"/>
+  <text x="68" y="247" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800">
+    iOS SwiftUI + CarPlay (Fase 6)
+  </text>
+  <text x="50" y="271" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13">
+    • RoadGuardCore (Swift) + MapLibre Native iOS
+  </text>
+  <text x="50" y="291" fill="#94A3B8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12.5">
+    • CarPlaySceneDelegate · i18n (es-ES, en, ca, eu, gl)
+  </text>
+
+  <!-- Tarjeta Prototipo Web -->
+  <rect x="34" y="314" width="346" height="76" rx="14" fill="#111827" stroke="#1F2937" stroke-width="1.8"/>
+  <circle cx="54" cy="338" r="5" fill="#F59E0B"/>
+  <text x="68" y="343" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800">
+    Prototipo Web Offline
+  </text>
+  <text x="50" y="366" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13">
+    • HTML/CSS/JS + Canvas · 18 vistas/flujos · 0 CDNs
+  </text>
+  <text x="50" y="382" fill="#94A3B8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="11.5">
+    • Simulación 10 hitos · OBD-II demo · Art. 18 RGC
+  </text>
+
+  <!-- Conectores Clientes <-> Backend -->
+  <g stroke-width="2.2">
+    <line x1="382" y1="146" x2="430" y2="146" stroke="#38BDF8" marker-start="url(#arrowCyan)" marker-end="url(#arrowCyan)"/>
+    <line x1="382" y1="260" x2="430" y2="260" stroke="#22C55E" marker-start="url(#arrowGreen)" marker-end="url(#arrowGreen)"/>
+  </g>
+  <rect x="383" y="182" width="46" height="44" rx="6" fill="#0B0F14" stroke="#1F2937" stroke-width="1"/>
+  <text x="406" y="200" text-anchor="middle" fill="#38BDF8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="10" font-weight="700">REST</text>
+  <text x="406" y="216" text-anchor="middle" fill="#22C55E" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="10" font-weight="700">SSE</text>
+
+  <!-- COLUMNA 2: BACKEND MODULAR -->
+  <rect x="434" y="88" width="356" height="302" rx="16" fill="#111827" stroke="#38BDF8" stroke-width="2"/>
+
+  <!-- Bloque 2.1 API REST/SSE -->
+  <rect x="452" y="106" width="320" height="58" rx="10" fill="#0B0F14" stroke="#1F2937" stroke-width="1.5"/>
+  <text x="468" y="130" fill="#38BDF8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    API REST / SSE &amp; Auth JWT
+  </text>
+  <text x="468" y="150" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    OpenAPI 3.1 · Paquetes Offline SHA-256 · RGPD ±300 m
+  </text>
+
+  <!-- Bloque 2.2 Router -->
+  <rect x="452" y="176" width="320" height="58" rx="10" fill="#0B0F14" stroke="#1F2937" stroke-width="1.5"/>
+  <text x="468" y="200" fill="#22C55E" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    Router A* / Valhalla + ZBE
+  </text>
+  <text x="468" y="220" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    Comparador multi-ruta · Gálibo · Peajes · Carriles
+  </text>
+
+  <!-- Bloque 2.3 ROADGUARD PREDICT -->
+  <rect x="452" y="246" width="320" height="58" rx="10" fill="#0B0F14" stroke="#1F2937" stroke-width="1.5"/>
+  <text x="468" y="270" fill="#A78BFA" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    ROADGUARD PREDICT
+  </text>
+  <text x="468" y="290" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    Curvatura Menger · Pendiente · Etiquetado INFERRED
+  </text>
+
+  <!-- Bloque 2.4 Trust Engine -->
+  <rect x="452" y="316" width="320" height="58" rx="10" fill="#0B0F14" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="468" y="340" fill="#F59E0B" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    Trust Engine · 7 Factores
+  </text>
+  <text x="468" y="360" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    CONFIRMED / PENDING / INFERRED · Anti-invención RV-01
+  </text>
+
+  <!-- Conectores Fuentes -> Backend -->
+  <g stroke-width="2.2">
+    <line x1="844" y1="122" x2="794" y2="122" stroke="#F59E0B" marker-end="url(#arrowAmber)"/>
+    <line x1="844" y1="198" x2="794" y2="198" stroke="#F59E0B" marker-end="url(#arrowAmber)"/>
+    <line x1="844" y1="274" x2="794" y2="274" stroke="#38BDF8" marker-end="url(#arrowCyan)"/>
+    <line x1="844" y1="350" x2="794" y2="350" stroke="#22C55E" marker-end="url(#arrowGreen)"/>
+  </g>
+
+  <!-- COLUMNA 3: FUENTES -->
+  <!-- Fuente 1: DGT NAP -->
+  <rect x="848" y="88" width="320" height="66" rx="12" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="866" y="114" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    DGT NAP · DATEX II v3.7
+  </text>
+  <text x="866" y="136" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    Radares fijos · Tramos INVIVE · SRTI · ZBE · Cámaras
+  </text>
+
+  <!-- Fuente 2: SCT / DT-GV -->
+  <rect x="848" y="164" width="320" height="66" rx="12" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="866" y="190" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    SCT Cataluña · DT-GV Euskadi
+  </text>
+  <text x="866" y="212" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    Feeds autonómicos oficiales (CC BY Trafikoa)
+  </text>
+
+  <!-- Fuente 3: OSM ES:* -->
+  <rect x="848" y="240" width="320" height="66" rx="12" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="866" y="266" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    OSM ES:* (ODbL 1.0)
+  </text>
+  <text x="866" y="288" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    Señales traffic_sign=ES:* · maxspeed · © OpenStreetMap
+  </text>
+
+  <!-- Fuente 4: AEMET CAP + Comunidad -->
+  <rect x="848" y="316" width="320" height="74" rx="12" fill="#111827" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="866" y="342" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800">
+    AEMET CAP v1.2 · Comunidad
+  </text>
+  <text x="866" y="363" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12">
+    Meteoalerta oficial · Peligros viales sin controles
+  </text>
+  <text x="866" y="380" fill="#94A3B8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="11">
+    Datos de muestra en backend/data/ marcados synthetic
+  </text>
+
+  <!-- Pie de invariantes -->
+  <rect x="34" y="406" width="1134" height="36" rx="10" fill="#111827" stroke="#1F2937" stroke-width="1.5"/>
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" font-weight="700">
+    <text x="54" y="429" fill="#22C55E">
+      ✓ Privacidad local por defecto (sin historial permanente ni vídeo en nube)
+    </text>
+    <text x="530" y="429" fill="#38BDF8">
+      ✓ Límite desconocido = -- (cero invención)
+    </text>
+    <text x="836" y="429" fill="#F59E0B">
+      ✓ Seguridad esencial gratuita · Art. 13.6 LTSV
+    </text>
+  </g>
+</svg>

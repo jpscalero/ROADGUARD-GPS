@@ -1,3 +1,5 @@
+![ROADGUARD GPS Banner](docs/assets/roadguard-banner.svg)
+
 # ROADGUARD GPS — Ultimate Edition 2.0 (España)
 
 [![ROADGUARD GPS CI](https://github.com/jpscalero/ROADGUARD-GPS/actions/workflows/roadguard-ci.yml/badge.svg)](https://github.com/jpscalero/ROADGUARD-GPS/actions/workflows/roadguard-ci.yml)
@@ -7,6 +9,8 @@
 ![Python 3.12](https://img.shields.io/badge/Backend-Python%203.12%20%2B%20PostGIS-3776AB.svg)
 ![iOS Swift](https://img.shields.io/badge/iOS-Swift%205.9%20%2B%20CarPlay-000000.svg)
 
+**Navegación rápida:** [Arquitectura](docs/assets/roadguard-architecture.svg) · [16 Entregables](docs/INDEX.md) · [Guía rápida API](docs/API_QUICKSTART.md) · [Guía ROAD AI + iOS](docs/ROAD_AI_AND_IOS_GUIDE.md) · [Android](android/README.md) · [Backend](backend/README.md) · [Prototipo](prototype/README.md) · [Seguridad](SECURITY.md)
+
 Plataforma modular de navegación GPS, inteligencia vial, anticipación preventiva (`ROADGUARD PREDICT`) y visión local asistida (`ROAD AI`) diseñada específicamente para la red viaria y normativa de **España** (`es-ES`, con localización base `ca`, `eu`, `gl` y `en`).
 
 > **Principio rector:** la señalización física y las indicaciones de los agentes prevalecen siempre. ROADGUARD prioriza **fiabilidad verificable, privacidad desde el diseño (RGPD/LOPDGDD), cero saturación al conductor y seguridad vial esencial 100 % gratuita**.
@@ -14,6 +18,8 @@ Plataforma modular de navegación GPS, inteligencia vial, anticipación preventi
 ---
 
 ## Arquitectura General
+
+![Diagrama de Arquitectura ROADGUARD GPS](docs/assets/roadguard-architecture.svg)
 
 ```mermaid
 flowchart LR
@@ -53,15 +59,15 @@ flowchart LR
 
 | Carpeta / Archivo | Contenido | Documentación |
 |---|---|---|
-| `docs/` | Entregables `01`–`16` previos a programación y contrato `api/openapi.yaml` | [docs/INDEX.md](docs/INDEX.md) |
+| `docs/` | Entregables `01`–`16`, `api/openapi.yaml`, guía API y guía ROAD AI + iOS | [docs/INDEX.md](docs/INDEX.md) · [API Quickstart](docs/API_QUICKSTART.md) · [ROAD AI & iOS](docs/ROAD_AI_AND_IOS_GUIDE.md) |
 | `backend/` | API REST + SSE en Python 3.12 (19 módulos), SQL PostGIS y datasets sintéticos de referencia | [backend/README.md](backend/README.md) |
 | `android/` | App Android nativa (`:app`), núcleo espacial puro (`:core-navigation`), visión local (`:road-ai`) y monitor de seguridad (`:watchdog`) | [android/README.md](android/README.md) · [android/road-ai/README.md](android/road-ai/README.md) |
 | `ios/` | Swift Package `RoadGuardCore`, app SwiftUI, `CarPlaySceneDelegate` y `XCTest` | [ios/README.md](ios/README.md) |
 | `prototype/` | Prototipo web interactivo 100 % autónomo (18 vistas/flujos + simulador paso a paso) | [prototype/README.md](prototype/README.md) |
 | `tests/` | Suites Python (`unittest`) y Node (`node --test`) de contratos, seguridad, legalidad y corredores | [tests/](tests/) |
 | `scripts/` | Script portable Windows (`roadguard-env.ps1`) para JDK 17 y Android SDK | [scripts/roadguard-env.ps1](scripts/roadguard-env.ps1) |
-| `.github/` | CI/CD (`roadguard-ci.yml`), plantillas de Issues (`bug_report`, `feature_request`, `road_data_issue`) y PR | [roadguard-ci.yml](.github/workflows/roadguard-ci.yml) |
-| Raíz legal y gobierno | Licencia, atribuciones de datos/SDKs, política de seguridad, contribución y cambios | [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) |
+| `.github/` | CI/CD (`roadguard-ci.yml`), `dependabot.yml`, `CODEOWNERS`, plantillas de Issues y PR | [roadguard-ci.yml](.github/workflows/roadguard-ci.yml) · [dependabot.yml](.github/dependabot.yml) · [CODEOWNERS](.github/CODEOWNERS) |
+| Raíz legal y gobierno | Licencia, atribuciones, política de seguridad, código de conducta, cambios y citación | [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md) · [CITATION.cff](CITATION.cff) |
 
 ---
 

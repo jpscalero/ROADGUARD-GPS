@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "Si utilizas este software o su arquitectura en investigación, docencia o proyectos derivados, cítalo usando estos metadatos."
+title: "ROADGUARD GPS — Ultimate Edition 2.0"
+type: software
+version: "1.0.0-alpha"
+date-released: "2026-12-12"
+license: "Apache-2.0"
+repository-code: "https://github.com/jpscalero/ROADGUARD-GPS"
+abstract: >-
+  Plataforma modular de navegación GPS, inteligencia vial y asistencia preventiva a la
+  conducción diseñada para España y la UE (es-ES), con diferenciación estricta entre
+  avisadores legales, cámaras de tráfico y controles (art. 13.6 LTSV), cumplimiento
+  transfronterizo (ES/FR/DE/CH), enrutamiento con restricciones de vehículo y ZBE,
+  análisis geométrico ROADGUARD PREDICT, visión local ROAD AI sin grabación continua,
+  OBD-II estrictamente solo lectura y privacidad desde el diseño (RGPD/LOPDGDD).
+authors:
+  - name: "jpscalero"
+    alias: "jpscalero"
+    website: "https://github.com/jpscalero"
+keywords:
+  - "gps-navigation"
+  - "road-safety"
+  - "spain-dgt"
+  - "datex-ii"
+  - "openstreetmap"
+  - "maplibre"
+  - "android-auto"
+  - "carplay"
+  - "privacy-by-design"
+  - "gdpr"
+  - "roadguard-predict"
+  - "road-ai"
+  - "obd2-read-only"
+  - "geofencing-compliance"

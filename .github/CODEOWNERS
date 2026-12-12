@@ -1,0 +1,28 @@
+# ROADGUARD GPS — Propietarios de código y revisiones obligatorias (GitHub CODEOWNERS)
+# Cualquier cambio en las rutas indicadas solicita revisión automática del propietario asignado.
+
+# Propietario por defecto de todo el repositorio
+* @jpscalero
+
+# Documentación técnica, contratos OpenAPI, seguridad y cumplimiento legal
+/docs/ @jpscalero
+/SECURITY.md @jpscalero
+/LICENSE @jpscalero
+/THIRD_PARTY_NOTICES.md @jpscalero
+/CODE_OF_CONDUCT.md @jpscalero
+/CHANGELOG.md @jpscalero
+/CITATION.cff @jpscalero
+
+# Automatización CI, plantillas de issues y PRs
+/.github/ @jpscalero
+
+# Backend REST/SSE, ingesta DATEX II/CAP/OSM, enrutamiento y pruebas
+/backend/ @jpscalero
+/tests/ @jpscalero
+
+# Clientes móviles Android (Kotlin/Compose/ROAD AI) e iOS (Swift/CarPlay)
+/android/ @jpscalero
+/ios/ @jpscalero
+
+# Prototipo interactivo offline
+/prototype/ @jpscalero

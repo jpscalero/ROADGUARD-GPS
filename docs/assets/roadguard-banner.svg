@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ROADGUARD GPS Ultimate Edition 2.0 Banner">
+  <defs>
+    <radialGradient id="glowLeft" cx="15%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0B0F14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="88%" cy="80%" r="50%">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0B0F14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="roadFade" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#22C55E" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Lienzo Noche Asfalto -->
+  <rect width="1200" height="320" rx="20" fill="#0B0F14"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glowLeft)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glowRight)"/>
+
+  <!-- Retícula técnica de telemetría -->
+  <g stroke="#1F2937" stroke-width="1" opacity="0.55">
+    <line x1="0" y1="64" x2="1200" y2="64"/>
+    <line x1="0" y1="128" x2="1200" y2="128"/>
+    <line x1="0" y1="192" x2="1200" y2="192"/>
+    <line x1="0" y1="256" x2="1200" y2="256"/>
+    <line x1="240" y1="0" x2="240" y2="320"/>
+    <line x1="480" y1="0" x2="480" y2="320"/>
+    <line x1="720" y1="0" x2="720" y2="320"/>
+    <line x1="960" y1="0" x2="960" y2="320"/>
+  </g>
+
+  <!-- Marco exterior -->
+  <rect x="2" y="2" width="1196" height="316" rx="19" fill="none" stroke="#1F2937" stroke-width="2"/>
+
+  <!-- Emblema geométrico propio: Escudo + Brújula + Carretera -->
+  <g transform="translate(56, 52)">
+    <!-- Escudo hexagonal exterior -->
+    <polygon points="90,4 172,42 172,138 90,212 8,138 8,42" fill="#111827" stroke="#38BDF8" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="90,14 162,48 162,132 90,198 18,132 18,48" fill="#0B0F14" stroke="#1F2937" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- Aro de brújula y marcas cardinales -->
+    <circle cx="90" cy="102" r="56" fill="none" stroke="#1F2937" stroke-width="2"/>
+    <line x1="90" y1="38" x2="90" y2="48" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="90" y1="156" x2="90" y2="166" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+    <line x1="26" y1="102" x2="36" y2="102" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+    <line x1="144" y1="102" x2="154" y2="102" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Calzada en perspectiva -->
+    <path d="M52,158 L78,98 L102,98 L128,158 Z" fill="#1F2937"/>
+    <line x1="54" y1="156" x2="78" y2="98" stroke="url(#roadFade)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="126" y1="156" x2="102" y2="98" stroke="url(#roadFade)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="90" y1="150" x2="90" y2="138" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+    <line x1="90" y1="128" x2="90" y2="117" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Vector direccional / copiloto -->
+    <polygon points="90,52 112,102 90,91 68,102" fill="#38BDF8"/>
+    <polygon points="90,52 112,102 90,91" fill="#22C55E" opacity="0.85"/>
+  </g>
+
+  <!-- Etiqueta superior de ámbito -->
+  <rect x="276" y="48" width="430" height="30" rx="15" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+  <circle cx="295" cy="63" r="4.5" fill="#22C55E"/>
+  <text x="310" y="68" fill="#38BDF8" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.8">
+    MERCADO ESPAÑA · ART. 18 RGC · RGPD LOCAL-FIRST
+  </text>
+
+  <!-- Título principal y edición -->
+  <text x="274" y="132" fill="#F4F7FB" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="1">
+    ROADGUARD GPS
+  </text>
+
+  <rect x="724" y="96" width="232" height="36" rx="10" fill="#052E16" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="840" y="119" text-anchor="middle" fill="#22C55E" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="0.5">
+    Ultimate Edition 2.0
+  </text>
+
+  <!-- Subtítulo -->
+  <text x="276" y="172" fill="#CBD5E1" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="20" font-weight="500">
+    Navegación GPS, Inteligencia Vial, ROADGUARD PREDICT y ROAD AI para España
+  </text>
+
+  <!-- Separador -->
+  <line x1="276" y1="196" x2="1150" y2="196" stroke="#1F2937" stroke-width="1.5"/>
+
+  <!-- Píldoras limpias del stack -->
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12.5" font-weight="700">
+    <rect x="276" y="214" width="242" height="40" rx="10" fill="#111827" stroke="#1F2937" stroke-width="1.5"/>
+    <circle cx="294" cy="234" r="4.5" fill="#38BDF8"/>
+    <text x="307" y="238" fill="#F4F7FB">Kotlin + Compose · MapLibre 13.8</text>
+
+    <rect x="528" y="214" width="176" height="40" rx="10" fill="#111827" stroke="#1F2937" stroke-width="1.5"/>
+    <circle cx="546" cy="234" r="4.5" fill="#22C55E"/>
+    <text x="559" y="238" fill="#F4F7FB">Python 3.12 · PostGIS</text>
+
+    <rect x="714" y="214" width="198" height="40" rx="10" fill="#111827" stroke="#1F2937" stroke-width="1.5"/>
+    <circle cx="732" cy="234" r="4.5" fill="#F59E0B"/>
+    <text x="745" y="238" fill="#F4F7FB">DGT NAP DATEX II v3.7</text>
+
+    <rect x="922" y="214" width="228" height="40" rx="10" fill="#111827" stroke="#1F2937" stroke-width="1.5"/>
+    <circle cx="940" cy="234" r="4.5" fill="#38BDF8"/>
+    <text x="953" y="238" fill="#F4F7FB">Android Auto · Swift + CarPlay</text>
+  </g>
+
+  <!-- Pie de transparencia -->
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" font-weight="600">
+    <circle cx="282" cy="285" r="4" fill="#22C55E"/>
+    <text x="293" y="289" fill="#94A3B8">Confirmado</text>
+
+    <circle cx="384" cy="285" r="4" fill="#F59E0B"/>
+    <text x="395" y="289" fill="#94A3B8">Pendiente</text>
+
+    <circle cx="478" cy="285" r="4" fill="#A78BFA"/>
+    <text x="489" y="289" fill="#94A3B8">Inferido (PREDICT / ROAD AI)</text>
+
+    <text x="1150" y="289" text-anchor="end" fill="#94A3B8">
+      Sin invención de límites (RV-01) · Prevalece siempre la señalización física
+    </text>
+  </g>
+</svg>
