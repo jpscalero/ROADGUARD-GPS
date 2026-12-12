@@ -60,7 +60,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Run core-navigation, road-ai, watchdog unit tests and assembleDebug APK
         working-directory: android
