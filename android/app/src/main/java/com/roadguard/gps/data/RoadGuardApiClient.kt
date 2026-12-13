@@ -1,5 +1,6 @@
 package com.roadguard.gps.data
 
+import com.roadguard.core.BillingPeriod
 import com.roadguard.core.EnforcementCategory
 import com.roadguard.core.FuelType
 import com.roadguard.core.GeoPoint
@@ -10,6 +11,7 @@ import com.roadguard.core.RoadElement
 import com.roadguard.core.SignCategory
 import com.roadguard.core.SourceKind
 import com.roadguard.core.SpeedLimitKind
+import com.roadguard.core.SubscriptionTier
 import com.roadguard.core.VehicleProfile
 import com.roadguard.core.VehicleType
 import com.roadguard.core.VerificationState
@@ -109,6 +111,17 @@ data class ApiRoadStatsSummary(
     val compliancePercent: Double? = null,
     val alertsEncountered: Int = 0,
     val noteEs: String = "Estadísticas locales privadas sin envío obligatorio al servidor"
+)
+
+data class ApiSubscriptionState(
+    val userId: String,
+    val tier: SubscriptionTier,
+    val effectiveTier: SubscriptionTier,
+    val billingPeriod: BillingPeriod = BillingPeriod.NONE,
+    val status: String = "ACTIVE",
+    val invasiveAdsEnabled: Boolean = false,
+    val essentialSafetyLocked: Boolean = false,
+    val updatedAtIso: String = ""
 )
 
 /**
@@ -636,6 +649,48 @@ class RoadGuardApiClient(
             executeGetJson(request) { vehicle }
         }
 
+    suspend fun fetchSubscription(userId: String): ApiResult<ApiSubscriptionState> =
+        withContext(Dispatchers.IO) {
+            val encodedUid = URLEncoder.encode(userId, Charsets.UTF_8.name())
+            val request = Request.Builder()
+                .url("${baseUrl.trimEnd('/')}/subscriptions?user_id=$encodedUid")
+                .get()
+                .build()
+            executeGetJson(request) { root ->
+                parseSubscriptionState(root, userId = userId)
+            }
+        }
+
+    suspend fun updateSubscription(
+        userId: String,
+        tier: SubscriptionTier,
+        billingPeriod: BillingPeriod = BillingPeriod.NONE,
+        status: String = "ACTIVE",
+        productId: String? = null,
+        purchaseToken: String? = null
+    ): ApiResult<ApiSubscriptionState> = withContext(Dispatchers.IO) {
+        val normalizedPeriod = if (tier == SubscriptionTier.FREE) BillingPeriod.NONE else billingPeriod
+        val payload = JSONObject().apply {
+            put("user_id", userId)
+            put("tier", tier.name)
+            put("status", status)
+            put("billing_period", normalizedPeriod.name)
+            if (!productId.isNullOrBlank()) put("product_id", productId)
+            if (!purchaseToken.isNullOrBlank()) put("purchase_token", purchaseToken)
+        }
+        val request = Request.Builder()
+            .url("${baseUrl.trimEnd('/')}/subscriptions")
+            .put(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+        executeGetJson(request) { root ->
+            parseSubscriptionState(
+                root = root,
+                userId = userId,
+                fallbackBillingPeriod = normalizedPeriod
+            )
+        }
+    }
+
     suspend fun calculateRoute(
         origin: GeoPoint,
         destination: GeoPoint
@@ -858,6 +913,37 @@ class RoadGuardApiClient(
         "VERIFIED", "CONFIRMED" -> VerificationState.CONFIRMED
         "INFERRED" -> VerificationState.INFERRED
         else -> VerificationState.PENDING
+    }
+
+    private fun parseSubscriptionState(
+        root: JSONObject,
+        userId: String,
+        fallbackBillingPeriod: BillingPeriod = BillingPeriod.NONE
+    ): ApiSubscriptionState {
+        val tier = runCatching {
+            SubscriptionTier.valueOf(root.optString("tier", SubscriptionTier.FREE.name).uppercase())
+        }.getOrDefault(SubscriptionTier.FREE)
+        val effectiveTier = runCatching {
+            SubscriptionTier.valueOf(root.optString("effective_tier", tier.name).uppercase())
+        }.getOrDefault(tier)
+        val rawPeriod = root.optString("billing_period", "")
+        val billingPeriod = when {
+            effectiveTier == SubscriptionTier.FREE -> BillingPeriod.NONE
+            rawPeriod.isNotBlank() -> runCatching {
+                BillingPeriod.valueOf(rawPeriod.uppercase())
+            }.getOrDefault(fallbackBillingPeriod)
+            else -> fallbackBillingPeriod
+        }
+        return ApiSubscriptionState(
+            userId = root.optString("user_id", userId).ifBlank { userId },
+            tier = tier,
+            effectiveTier = effectiveTier,
+            billingPeriod = billingPeriod,
+            status = root.optString("status", "ACTIVE"),
+            invasiveAdsEnabled = root.optBoolean("invasive_ads_enabled", false),
+            essentialSafetyLocked = root.optBoolean("essential_safety_locked", false),
+            updatedAtIso = root.optString("updated_at", "")
+        )
     }
 
     private fun JSONObject.optDoubleOrNull(key: String): Double? {

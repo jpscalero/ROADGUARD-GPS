@@ -4,6 +4,24 @@ Todos los cambios notables de este proyecto se documentan en este archivo siguie
 
 ---
 
+## [Sin publicar]
+
+### Añadido y Mejorado — Modelo Real de Suscripciones Éticas (`FREE` / `PREMIUM` / `PREMIUM_PLUS`)
+- **Backend (`backend/roadguard_api/subscriptions.py`, `server.py`):**
+  - Catálogo oficial `SUBSCRIPTION_PLANS_CATALOG` con precios orientativos IVA 21 % incl. (`0,00 €`, `2,99 €/mes` o `24,99 €/año`, `5,99 €/mes` o `49,99 €/año`), estimación neta tras IVA y tasa 15 % SBP, límites de vehículos (`1`, `3`, ilimitados) y asignación de `ROADGUARD PREDICT` (`PREDICT_CORRIDOR`), `ROAD AI` en vivo y `OBD-II` en `PREMIUM_PLUS`, manteniendo la seguridad vial esencial `100 %` desbloqueada en `FREE` y `0` anuncios en conducción.
+  - Nuevos endpoints `GET /v1/subscriptions/catalog`, `POST /v1/subscriptions/restore` y extensión de `PUT /v1/subscriptions` con `billing_period`, `purchase_source`, `product_id` y `purchase_token` (almacenado en SQLite únicamente como hash `SHA-256` mediante migración segura `ALTER TABLE`).
+- **Cliente Android (`:core-navigation`, `:app`):**
+  - `SubscriptionModels.kt`: añadidos `BillingPeriod`, `SubscriptionPlanSpec`, `SubscriptionCatalog`, `FeatureKey.AEMET_FULL_CORRIDOR`, `FeatureKey.UNLIMITED_VEHICLES` y límites reales por plan en `EntitlementPolicy`.
+  - [RoadGuardBillingManager.kt](android/app/src/main/java/com/roadguard/gps/billing/RoadGuardBillingManager.kt): integración real con Google Play Billing (`com.android.billingclient:billing-ktx:7.1.1`, `BillingClient`, consulta de SKUs `roadguard_premium_*` / `roadguard_premium_plus_*`, flujo de compra, reconocimiento y restauración de compras); en compilaciones `release` exige compra verificada de Play Store y solo permite evaluación local sin coste cuando `BuildConfig.DEBUG` es `true`.
+  - `NavigationViewModel.kt`, `RoadGuardSettingsRepository.kt`, `RoadGuardApiClient.kt` e interfaz Jetpack Compose (`ServicesStatsOfflineScreen.kt`, `HomeScreen.kt`, `SearchAndRoutesScreen.kt`, `SignalsPredictScreen.kt`): conmutador `Mensual`/`Anual`, tarjetas de planes, matriz comparativa, restauración de compras, bloqueo funcional en utilidades de pago (`offline`, vehículos adicionales, multi-ruta, `PREDICT`, `OBD-II`) con `100 %` de seguridad vial abierta en `FREE` y paridad bilingüe (`169` claves en `values/` y `values-en/`).
+- **Cliente iOS (`ios/`):**
+  - `RoadGuardCore/SubscriptionModels.swift` (catálogo y `EntitlementPolicy`), `RoadGuardApp/StoreKitSubscriptionManager.swift` (integración **StoreKit 2** bajo `#if canImport(StoreKit)`) y `RoadGuardApp/SubscriptionsView.swift` enlazada en `SettingsView.swift`.
+  - Ampliación de `Localizable.xcstrings` a `77` claves en los `5` idiomas (`es-ES`, `ca`, `eu`, `gl`, `en`).
+- **Prototipo Offline (`prototype/app.js`):** actualización de `SUBSCRIPTION_PLANS` y modal de suscripciones con selector mensual/anual y matriz comparativa fiel a los planes reales.
+- **Pruebas:** actualización y verificación de Python `unittest` (`29/29`), Node `node --test` (`13/13`), Android JUnit 5 (`68/68` totales: `21/21` en `:core-navigation:test`, `12/12` en `:road-ai:testDebugUnitTest`, `35/35` en `:watchdog:testDebugUnitTest`) + `:app:assembleDebug` (`BUILD SUCCESSFUL`), y `RoadGuardCoreTests.swift` (`6` tests `XCTest` preparados para CI en `macos-latest`).
+
+---
+
 ## [1.0.0-alpha] — 2026-12-12
 
 Primera versión completa de arquitectura, documentación normativa, prototipo interactivo, backend modular (Fases 1–6), clientes móviles Android/iOS y suites automatizadas de QA.

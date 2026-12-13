@@ -408,4 +408,104 @@ final class RoadGuardCoreTests: XCTestCase {
             .failure(reason: .BUS_OR_CAN_ERROR, shouldFallbackToGnss: true)
         )
     }
+
+    // MARK: - SubscriptionModels
+
+    func testSubscriptionCatalogPricesVehicleLimitsAndEthicalEntitlements() {
+        XCTAssertEqual(SubscriptionCatalog.plans.count, 3)
+        XCTAssertEqual(
+            SubscriptionCatalog.allStoreKitProductIds,
+            [
+                "roadguard_premium_monthly",
+                "roadguard_premium_annual",
+                "roadguard_premium_plus_monthly",
+                "roadguard_premium_plus_annual"
+            ]
+        )
+
+        let freePlan = SubscriptionCatalog.plan(for: .FREE)
+        XCTAssertEqual(freePlan.monthlyPriceEur, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(freePlan.annualPriceEur, 0.0, accuracy: 1e-6)
+        XCTAssertEqual(freePlan.maxVehicles, 1)
+        XCTAssertNil(freePlan.monthlyProductId)
+        XCTAssertNil(freePlan.annualProductId)
+
+        let premiumPlan = SubscriptionCatalog.plan(for: .PREMIUM)
+        XCTAssertEqual(premiumPlan.monthlyPriceEur, 2.99, accuracy: 1e-6)
+        XCTAssertEqual(premiumPlan.annualPriceEur, 24.99, accuracy: 1e-6)
+        XCTAssertEqual(premiumPlan.maxVehicles, 3)
+        XCTAssertEqual(premiumPlan.monthlyProductId, "roadguard_premium_monthly")
+        XCTAssertEqual(premiumPlan.annualProductId, "roadguard_premium_annual")
+        XCTAssertEqual(premiumPlan.priceEur(for: .MONTHLY), 2.99, accuracy: 1e-6)
+        XCTAssertEqual(premiumPlan.priceEur(for: .ANNUAL), 24.99, accuracy: 1e-6)
+
+        let plusPlan = SubscriptionCatalog.plan(for: .PREMIUM_PLUS)
+        XCTAssertEqual(plusPlan.monthlyPriceEur, 5.99, accuracy: 1e-6)
+        XCTAssertEqual(plusPlan.annualPriceEur, 49.99, accuracy: 1e-6)
+        XCTAssertNil(plusPlan.maxVehicles)
+        XCTAssertEqual(plusPlan.monthlyProductId, "roadguard_premium_plus_monthly")
+        XCTAssertEqual(plusPlan.annualProductId, "roadguard_premium_plus_annual")
+        XCTAssertEqual(plusPlan.priceEur(for: .MONTHLY), 5.99, accuracy: 1e-6)
+        XCTAssertEqual(plusPlan.priceEur(for: .ANNUAL), 49.99, accuracy: 1e-6)
+
+        let resolvedPrem = SubscriptionCatalog.tierAndPeriod(forProductId: "roadguard_premium_annual")
+        XCTAssertEqual(resolvedPrem?.tier, .PREMIUM)
+        XCTAssertEqual(resolvedPrem?.period, .ANNUAL)
+        let resolvedPlus = SubscriptionCatalog.tierAndPeriod(forProductId: "roadguard_premium_plus_monthly")
+        XCTAssertEqual(resolvedPlus?.tier, .PREMIUM_PLUS)
+        XCTAssertEqual(resolvedPlus?.period, .MONTHLY)
+        XCTAssertNil(SubscriptionCatalog.tierAndPeriod(forProductId: "invalid_product"))
+
+        // Límites de vehículos por nivel
+        XCTAssertEqual(EntitlementPolicy.maxVehicles(for: .FREE), 1)
+        XCTAssertEqual(EntitlementPolicy.maxVehicles(for: .PREMIUM), 3)
+        XCTAssertNil(EntitlementPolicy.maxVehicles(for: .PREMIUM_PLUS))
+
+        // Garantía de seguridad vial esencial siempre libre en FREE
+        XCTAssertTrue(EntitlementPolicy.isSafetyCoreGuaranteed(.FREE))
+        for freeFeat in [
+            FeatureKey.BASIC_SAFETY_ALERTS,
+            .SPEED_LIMITS_DISPLAY,
+            .FIXED_RADARS,
+            .NAVIGATION_CORE
+        ] {
+            XCTAssertTrue(EntitlementPolicy.isFeatureEnabled(tier: .FREE, feature: freeFeat))
+            XCTAssertEqual(EntitlementPolicy.requiredTier(for: freeFeat), .FREE)
+        }
+        let baseline = EntitlementPolicy.enforceSafetyBaseline(tier: .FREE, selectedCategories: [])
+        XCTAssertTrue(baseline.contains(.STOP))
+        XCTAssertTrue(baseline.contains(.GIVE_WAY))
+        XCTAssertTrue(baseline.contains(.PEDESTRIAN_CROSSING))
+        XCTAssertTrue(baseline.contains(.TRAFFIC_LIGHT))
+        XCTAssertTrue(EntitlementPolicy.essentialSafetyCategories.contains(.DANGER))
+
+        // Diferenciación PREMIUM vs PREMIUM_PLUS
+        let premiumFeatures: [FeatureKey] = [
+            .MULTI_ROUTE_COMPARISON,
+            .OFFLINE_REGIONS,
+            .VEHICLE_RESTRICTIONS_ZBE,
+            .CARPLAY_ADVANCED,
+            .ROAD_STATS_EXPORT,
+            .AEMET_FULL_CORRIDOR
+        ]
+        for feat in premiumFeatures {
+            XCTAssertFalse(EntitlementPolicy.isFeatureEnabled(tier: .FREE, feature: feat))
+            XCTAssertTrue(EntitlementPolicy.isFeatureEnabled(tier: .PREMIUM, feature: feat))
+            XCTAssertTrue(EntitlementPolicy.isFeatureEnabled(tier: .PREMIUM_PLUS, feature: feat))
+            XCTAssertEqual(EntitlementPolicy.requiredTier(for: feat), .PREMIUM)
+        }
+
+        let premiumPlusFeatures: [FeatureKey] = [
+            .PREDICT_CORRIDOR,
+            .ROAD_AI_VISION,
+            .OBD2_TELEMETRY,
+            .UNLIMITED_VEHICLES
+        ]
+        for feat in premiumPlusFeatures {
+            XCTAssertFalse(EntitlementPolicy.isFeatureEnabled(tier: .FREE, feature: feat))
+            XCTAssertFalse(EntitlementPolicy.isFeatureEnabled(tier: .PREMIUM, feature: feat))
+            XCTAssertTrue(EntitlementPolicy.isFeatureEnabled(tier: .PREMIUM_PLUS, feature: feat))
+            XCTAssertEqual(EntitlementPolicy.requiredTier(for: feat), .PREMIUM_PLUS)
+        }
+    }
 }

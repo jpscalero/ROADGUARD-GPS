@@ -6,6 +6,7 @@ import RoadGuardCore
 public struct SettingsView: View {
 
     @ObservedObject public var viewModel: AppViewModel
+    @State private var showSubscriptionsSheet: Bool = false
 
     public init(viewModel: AppViewModel) {
         self.viewModel = viewModel
@@ -215,11 +216,52 @@ public struct SettingsView: View {
                         .foregroundStyle(palette.textSecondary)
                 }
 
+                // 6. Planes y suscripción (StoreKit 2)
+                SettingsSectionBox(title: String(localized: "settings_subscriptions_title"), palette: palette) {
+                    let activePlan = SubscriptionCatalog.plan(for: viewModel.subscriptionTier)
+                    let vehiclesSummary = activePlan.maxVehicles.map { $0 == 1 ? "1 vehículo" : "Hasta \($0) vehículos" } ?? "Vehículos ilimitados"
+
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(activePlan.titleEs)
+                                .font(.headline)
+                                .foregroundStyle(palette.textPrimary)
+                            Text(vehiclesSummary)
+                                .font(.caption)
+                                .foregroundStyle(palette.textSecondary)
+                        }
+                        Spacer()
+                        Text(String(localized: "plans_safety_badge"))
+                            .font(.caption2.bold())
+                            .foregroundStyle(palette.confirmed)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(palette.confirmedBg))
+                    }
+
+                    Button {
+                        showSubscriptionsSheet = true
+                    } label: {
+                        Label(String(localized: "settings_subscriptions_manage"), systemImage: "crown.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(palette.brandAccent)
+                    .foregroundStyle(palette.textOnAccent)
+                    .disabled(locked)
+                }
+
                 LegalPrimacyBannerView(palette: palette)
             }
             .padding(16)
         }
         .background(palette.canvas.ignoresSafeArea())
+        .sheet(isPresented: $showSubscriptionsSheet) {
+            SubscriptionsView(viewModel: viewModel)
+                .preferredColorScheme(viewModel.preferences.darkModePreferred ? .dark : .light)
+                .environment(\.locale, Locale(identifier: viewModel.selectedLanguage.rawValue))
+        }
     }
 
     private func signToggle(_ title: String, category: SignCategory, locked: Bool) -> some View {

@@ -218,16 +218,13 @@ class RoadGuardPhase2To6CoreTest {
         @Test
         fun `nivel FREE conserva siempre alertas esenciales de seguridad vial`() {
             assertTrue(EntitlementPolicy.isSafetyCoreGuaranteed(SubscriptionTier.FREE))
+            assertTrue(EntitlementPolicy.isSafetyCoreGuaranteed(SubscriptionTier.PREMIUM))
+            assertTrue(EntitlementPolicy.isSafetyCoreGuaranteed(SubscriptionTier.PREMIUM_PLUS))
+
             assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, FeatureKey.BASIC_SAFETY_ALERTS))
             assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, FeatureKey.SPEED_LIMITS_DISPLAY))
             assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, FeatureKey.FIXED_RADARS))
             assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, FeatureKey.NAVIGATION_CORE))
-
-            assertFalse(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, FeatureKey.OFFLINE_REGIONS))
-            assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM, FeatureKey.OFFLINE_REGIONS))
-            assertFalse(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM, FeatureKey.ROAD_AI_VISION))
-            assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM_PLUS, FeatureKey.ROAD_AI_VISION))
-            assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM_PLUS, FeatureKey.OBD2_TELEMETRY))
 
             val baseline = EntitlementPolicy.enforceSafetyBaseline(SubscriptionTier.FREE, emptySet())
             assertTrue(SignCategory.STOP in baseline)
@@ -235,6 +232,101 @@ class RoadGuardPhase2To6CoreTest {
             assertTrue(SignCategory.PEDESTRIAN_CROSSING in baseline)
             assertTrue(SignCategory.TRAFFIC_LIGHT in baseline)
             assertTrue(SignCategory.DANGER in EntitlementPolicy.ESSENTIAL_SAFETY_CATEGORIES)
+        }
+
+        @Test
+        fun `catalogo oficial, precios exactos, maxVehicles, requiredTier y diferenciacion PREMIUM vs PREMIUM_PLUS`() {
+            assertEquals(3, SubscriptionCatalog.PLANS.size)
+            assertEquals(
+                listOf(
+                    "roadguard_premium_monthly",
+                    "roadguard_premium_annual",
+                    "roadguard_premium_plus_monthly",
+                    "roadguard_premium_plus_annual"
+                ),
+                SubscriptionCatalog.ALL_SUBSCRIPTION_PRODUCT_IDS
+            )
+
+            val freePlan = SubscriptionCatalog.planFor(SubscriptionTier.FREE)
+            assertEquals(0.0, freePlan.monthlyPriceEur, 1e-6)
+            assertEquals(0.0, freePlan.annualPriceEur, 1e-6)
+            assertEquals(1, freePlan.maxVehicles)
+            assertNull(freePlan.productIdMonthly)
+            assertNull(freePlan.productIdAnnual)
+
+            val premiumPlan = SubscriptionCatalog.planFor(SubscriptionTier.PREMIUM)
+            assertEquals(2.99, premiumPlan.monthlyPriceEur, 1e-6)
+            assertEquals(24.99, premiumPlan.annualPriceEur, 1e-6)
+            assertEquals(3, premiumPlan.maxVehicles)
+            assertEquals("roadguard_premium_monthly", premiumPlan.productIdMonthly)
+            assertEquals("roadguard_premium_annual", premiumPlan.productIdAnnual)
+            assertEquals("roadguard_premium_monthly", SubscriptionCatalog.productIdFor(SubscriptionTier.PREMIUM, BillingPeriod.MONTHLY))
+            assertEquals("roadguard_premium_annual", SubscriptionCatalog.productIdFor(SubscriptionTier.PREMIUM, BillingPeriod.ANNUAL))
+            assertNull(SubscriptionCatalog.productIdFor(SubscriptionTier.FREE, BillingPeriod.MONTHLY))
+
+            val plusPlan = SubscriptionCatalog.planFor(SubscriptionTier.PREMIUM_PLUS)
+            assertEquals(5.99, plusPlan.monthlyPriceEur, 1e-6)
+            assertEquals(49.99, plusPlan.annualPriceEur, 1e-6)
+            assertNull(plusPlan.maxVehicles)
+            assertEquals("roadguard_premium_plus_monthly", plusPlan.productIdMonthly)
+            assertEquals("roadguard_premium_plus_annual", plusPlan.productIdAnnual)
+
+            assertEquals(
+                SubscriptionTier.PREMIUM to BillingPeriod.ANNUAL,
+                SubscriptionCatalog.tierAndPeriodForProductId("roadguard_premium_annual")
+            )
+            assertEquals(
+                SubscriptionTier.PREMIUM_PLUS to BillingPeriod.MONTHLY,
+                SubscriptionCatalog.tierAndPeriodForProductId("roadguard_premium_plus_monthly")
+            )
+            assertNull(SubscriptionCatalog.tierAndPeriodForProductId("unknown_product_id"))
+
+            // Límites de vehículos en EntitlementPolicy
+            assertEquals(1, EntitlementPolicy.maxVehicles(SubscriptionTier.FREE))
+            assertEquals(3, EntitlementPolicy.maxVehicles(SubscriptionTier.PREMIUM))
+            assertNull(EntitlementPolicy.maxVehicles(SubscriptionTier.PREMIUM_PLUS))
+
+            // Nivel mínimo requerido
+            assertEquals(SubscriptionTier.FREE, EntitlementPolicy.requiredTier(FeatureKey.BASIC_SAFETY_ALERTS))
+            assertEquals(SubscriptionTier.FREE, EntitlementPolicy.requiredTier(FeatureKey.FIXED_RADARS))
+            assertEquals(SubscriptionTier.PREMIUM, EntitlementPolicy.requiredTier(FeatureKey.OFFLINE_REGIONS))
+            assertEquals(SubscriptionTier.PREMIUM, EntitlementPolicy.requiredTier(FeatureKey.VEHICLE_RESTRICTIONS_ZBE))
+            assertEquals(SubscriptionTier.PREMIUM, EntitlementPolicy.requiredTier(FeatureKey.MULTI_ROUTE_COMPARISON))
+            assertEquals(SubscriptionTier.PREMIUM, EntitlementPolicy.requiredTier(FeatureKey.ANDROID_AUTO_ADVANCED))
+            assertEquals(SubscriptionTier.PREMIUM, EntitlementPolicy.requiredTier(FeatureKey.AEMET_FULL_CORRIDOR))
+            assertEquals(SubscriptionTier.PREMIUM, EntitlementPolicy.requiredTier(FeatureKey.ROAD_STATS_EXPORT))
+            assertEquals(SubscriptionTier.PREMIUM_PLUS, EntitlementPolicy.requiredTier(FeatureKey.PREDICT_CORRIDOR))
+            assertEquals(SubscriptionTier.PREMIUM_PLUS, EntitlementPolicy.requiredTier(FeatureKey.ROAD_AI_VISION))
+            assertEquals(SubscriptionTier.PREMIUM_PLUS, EntitlementPolicy.requiredTier(FeatureKey.OBD2_TELEMETRY))
+            assertEquals(SubscriptionTier.PREMIUM_PLUS, EntitlementPolicy.requiredTier(FeatureKey.UNLIMITED_VEHICLES))
+
+            // Prestaciones PREMIUM (bloqueadas en FREE, activas en PREMIUM y PREMIUM_PLUS)
+            val premiumOnlyFeatures = listOf(
+                FeatureKey.OFFLINE_REGIONS,
+                FeatureKey.VEHICLE_RESTRICTIONS_ZBE,
+                FeatureKey.MULTI_ROUTE_COMPARISON,
+                FeatureKey.ANDROID_AUTO_ADVANCED,
+                FeatureKey.AEMET_FULL_CORRIDOR,
+                FeatureKey.ROAD_STATS_EXPORT
+            )
+            for (feat in premiumOnlyFeatures) {
+                assertFalse(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, feat), "FREE no debe incluir $feat")
+                assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM, feat), "PREMIUM debe incluir $feat")
+                assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM_PLUS, feat), "PREMIUM_PLUS debe incluir $feat")
+            }
+
+            // Diferenciación estricta PREMIUM vs PREMIUM_PLUS
+            val premiumPlusOnlyFeatures = listOf(
+                FeatureKey.PREDICT_CORRIDOR,
+                FeatureKey.ROAD_AI_VISION,
+                FeatureKey.OBD2_TELEMETRY,
+                FeatureKey.UNLIMITED_VEHICLES
+            )
+            for (feat in premiumPlusOnlyFeatures) {
+                assertFalse(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.FREE, feat), "FREE no debe incluir $feat")
+                assertFalse(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM, feat), "PREMIUM no debe incluir $feat")
+                assertTrue(EntitlementPolicy.isFeatureEnabled(SubscriptionTier.PREMIUM_PLUS, feat), "PREMIUM_PLUS debe incluir $feat")
+            }
         }
     }
 

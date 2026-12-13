@@ -251,6 +251,146 @@
         "gl" : { "stringUnit" : { "state" : "translated", "value" : "Sen alertas próximas neste treito" } }
       }
     },
+    "plans_activate_free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Activar pla gratuït" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Activate Free Plan" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Activar plan gratuito" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Aktibatu doako plana" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Activar plan gratuíto" } }
+      }
+    },
+    "plans_active_badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Pla actiu" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active Plan" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Plan activo" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Plan aktiboa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Plan activo" } }
+      }
+    },
+    "plans_billing_period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Període de facturació" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Billing period" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Periodo de facturación" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Fakturazio-aldia" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Período de facturación" } }
+      }
+    },
+    "plans_close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Tancar" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Cerrar" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Itxi" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Pechar" } }
+      }
+    },
+    "plans_grace_notice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Zero anuncis invasius i període de gràcia si falla la renovació." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Zero invasive ads and billing grace period on renewal issues." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Cero anuncios invasivos y periodo de gracia ante fallos de renovación." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Iragarki inbaditzailerik ez eta graziazko epea berritzean." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Cero anuncios invasivos e período de graza ante fallos de renovación." } }
+      }
+    },
+    "plans_period_annual" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Anual (estalvi)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Annual (save)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Anual (ahorro)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Urtekoa (aurrezpena)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Anual (aforro)" } }
+      }
+    },
+    "plans_period_monthly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Mensual" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Monthly" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Mensual" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Hilekoa" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Mensual" } }
+      }
+    },
+    "plans_preview_local_select" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Vista prèvia local fora d'App Store" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local Preview Outside App Store" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Vista previa local fuera de App Store" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "App Store-tik kanpoko aurrebista lokala" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Vista previa local fóra da App Store" } }
+      }
+    },
+    "plans_restore_purchases" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar compres (App Store)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Purchases (App Store)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar compras (App Store)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Berreskuratu erosketak (App Store)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar compras (App Store)" } }
+      }
+    },
+    "plans_safety_badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Seguretat 100 % inclosa" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "100% Safety Included" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Seguridad 100 % incluida" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Segurtasuna % 100 barne" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Seguridade 100 % incluída" } }
+      }
+    },
+    "plans_safety_free_guarantee" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "La seguretat viària essencial (STOP, ceda, vianants, semàfors, límits i radars fixos) sempre és gratuïta." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Essential road safety (STOP, yield, pedestrians, traffic lights, limits & fixed radars) is always free." } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "La seguridad vial esencial (STOP, ceda, peatones, semáforos, límites y radares fijos) es siempre gratuita." } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Funtsezko bide-segurtasuna (STOP, eman bidea, oinezkoak, semaforoak, mugak eta radar finkoak) beti da doakoa." } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "A seguridade viaria esencial (STOP, ceda, peóns, semáforos, límites e radares fixos) é sempre gratuíta." } }
+      }
+    },
+    "plans_storekit_local_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "StoreKit 2 fora d'App Store Connect" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "StoreKit 2 Outside App Store Connect" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "StoreKit 2 fuera de App Store Connect" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "StoreKit 2 App Store Connect-etik kanpo" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "StoreKit 2 fóra de App Store Connect" } }
+      }
+    },
+    "plans_subscribe_action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Subscriure's amb App Store" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Subscribe with App Store" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Suscribirse con App Store" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Harpidetu App Store-rekin" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Subscribirse con App Store" } }
+      }
+    },
+    "plans_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Plans i Subscripció" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plans & Subscription" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Planes y Suscripción" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Planak eta Harpidetza" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Plans e Subscrición" } }
+      }
+    },
     "privacy_clear_history" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -419,6 +559,26 @@
         "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de vía" } },
         "eu" : { "stringUnit" : { "state" : "translated", "value" : "Bide profila" } },
         "gl" : { "stringUnit" : { "state" : "translated", "value" : "Perfil de vía" } }
+      }
+    },
+    "settings_subscriptions_manage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Gestionar pla i subscripció" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Manage Plan & Subscription" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Gestionar plan y suscripción" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Kudeatu plana eta harpidetza" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Xestionar plan e subscrición" } }
+      }
+    },
+    "settings_subscriptions_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : { "stringUnit" : { "state" : "translated", "value" : "Plans i subscripció (StoreKit 2)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plans & Subscription (StoreKit 2)" } },
+        "es-ES" : { "stringUnit" : { "state" : "translated", "value" : "Planes y suscripción (StoreKit 2)" } },
+        "eu" : { "stringUnit" : { "state" : "translated", "value" : "Planak eta harpidetza (StoreKit 2)" } },
+        "gl" : { "stringUnit" : { "state" : "translated", "value" : "Plans e subscrición (StoreKit 2)" } }
       }
     },
     "settings_theme_dark" : {

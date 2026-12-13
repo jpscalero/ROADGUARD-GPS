@@ -237,3 +237,25 @@ test("Prototipo: todos los getElementById y referencias de vistas usados en app.
     `Vistas referenciadas por data-view/data-goto sin sección id="view-..." en index.html: ${missingViews.join(", ")}`
   );
 });
+
+test("Prototipo: refleja los 3 planes éticos con precios reales en EUR y cero anuncios o muros en seguridad", () => {
+  const appJs = readUtf8(path.join(PROTO_DIR, "app.js"));
+
+  assert.match(appJs, /const\s+SUBSCRIPTION_PLANS\s*=\s*\[/);
+  for (const tier of ["FREE", "PREMIUM", "PREMIUM_PLUS"]) {
+    assert.match(appJs, new RegExp(`tier:\\s*"${tier}"`), `Falta el plan ${tier} en SUBSCRIPTION_PLANS`);
+  }
+
+  for (const priceToken of ["0,00 €", "2,99 €/mes", "24,99 €/año", "5,99 €/mes", "49,99 €/año"]) {
+    assert.ok(appJs.includes(priceToken), `Falta el precio real '${priceToken}' en prototype/app.js`);
+  }
+
+  for (const vehicleLimitToken of ["1 vehículo", "Hasta 3", "Ilimitados"]) {
+    assert.ok(appJs.includes(vehicleLimitToken), `Falta el límite de vehículos '${vehicleLimitToken}' en prototype/app.js`);
+  }
+
+  assert.match(appJs, /function\s+renderPlansModalBody\s*\(/);
+  assert.match(appJs, /100\s*%\s*Seguridad Vial Gratuita/i);
+  assert.match(appJs, /Cero muros de pago en seguridad vial/i);
+  assert.match(appJs, /cero publicidad invasiva|0 anuncios invasivos/i);
+});

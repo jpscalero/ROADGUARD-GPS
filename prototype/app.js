@@ -703,6 +703,57 @@
     { title: "Posible niebla matinal en vaguada km 16", prob: "61%", window: "Madrugada / invierno", factor: "Modelo topográfico + humedad relativa" }
   ];
 
+  const SUBSCRIPTION_PLANS = [
+    {
+      tier: "FREE",
+      title: "Gratis (FREE)",
+      monthlyPrice: "0,00 €/mes",
+      annualPrice: "0,00 €/año",
+      shortPrice: "0,00 €",
+      periodHint: "Gratis para siempre · 0 anuncios invasivos · Sin tarjeta",
+      vehicleLimit: "1 vehículo",
+      features: [
+        "100 % alertas de seguridad vial: radares fijos y de tramo oficiales, incidencias SRTI críticas, STOP, Ceda el paso, pasos de peatones y semáforos",
+        "Cero anuncios invasivos en arranque y conducción",
+        "Navegación turn-by-turn online, Free Drive y audio Bluetooth",
+        "Límites R-301 con fuente y estado de confianza (Confirmado / Pendiente / Inferido / --)",
+        "Reportes comunitarios (Road Community), caché de ruta activa y ZBE básica (1 vehículo)"
+      ]
+    },
+    {
+      tier: "PREMIUM",
+      title: "Premium (PREMIUM)",
+      monthlyPrice: "2,99 €/mes",
+      annualPrice: "24,99 €/año",
+      shortPrice: "2,99 €/mes",
+      periodHint: "IVA 21 % incl. · Equivalente anual ~2,08 €/mes (-30 % aprox.)",
+      vehicleLimit: "Hasta 3 (incl. pesados)",
+      features: [
+        "Todo lo incluido en FREE (seguridad vial gratuita y 0 anuncios)",
+        "Mapas y enrutamiento 100 % offline por provincia y CCAA (verificación SHA-256)",
+        "Comparador avanzado de hasta 3 rutas (costes, peajes y optimización eco)",
+        "Restricciones de vehículos pesados/camper (gálibo, masa) y ZBE avanzada (hasta 3 vehículos)",
+        "Android Auto / CarPlay avanzado, meteorología AEMET completa, Road Stats exportable y resumen PREDICT"
+      ]
+    },
+    {
+      tier: "PREMIUM_PLUS",
+      title: "Premium Plus (PREMIUM_PLUS)",
+      monthlyPrice: "5,99 €/mes",
+      annualPrice: "49,99 €/año",
+      shortPrice: "5,99 €/mes",
+      periodHint: "IVA 21 % incl. · Equivalente anual ~4,17 €/mes (-30 % aprox.)",
+      vehicleLimit: "Ilimitados",
+      features: [
+        "Todo lo incluido en PREMIUM",
+        "Perfiles multi-vehículo ilimitados (turismos, motos, campers y flota ligera)",
+        "ROADGUARD PREDICT completo en tiempo real y planificación",
+        "ROAD AI en vivo (detección visual en dispositivo 100 % local, 0 bytes subidos)",
+        "Telemetría OBD-II de solo lectura ampliada"
+      ]
+    }
+  ];
+
   // ------------------------------------------------------------------------
   // 3. Estado Global de la Aplicación
   // ------------------------------------------------------------------------
@@ -762,9 +813,11 @@
       { id: "reg-pv", name: "País Vasco", sizeMb: 310, version: "2026.04", status: "available", progress: 0 }
     ],
 
-    // ROAD AI visión conceptual (Fase 5)
+    // ROAD AI visión conceptual (Fase 5) y Suscripción ética simulada
     roadAiVisionMode: "idle",
     lang: "es-ES",
+    subscriptionTier: "FREE",
+    billingPeriod: "MONTHLY",
 
     // Privacidad
     privacy: {
@@ -927,7 +980,9 @@
     const veh = getActiveVehicle();
     document.getElementById("sidebarVehicleSummary").textContent = `${veh.type} · Etiqueta ${veh.sticker}`;
     document.getElementById("sidebarMarginSummary").textContent = `Margen aviso: +${state.speedMargin} km/h`;
-    document.getElementById("sidebarSyncSummary").textContent = state.offlineMode ? "Offline · Mapas locales" : "En línea · Datos simulados";
+    document.getElementById("sidebarSyncSummary").textContent =
+      (state.offlineMode ? "Offline · Mapas locales" : "En línea · Datos simulados") +
+      ` · Plan ${state.subscriptionTier}`;
   }
 
   function renderArt18Banner(containerId, message) {
@@ -1852,6 +1907,115 @@
     renderActiveView();
   }
 
+  function renderPlansModalBody() {
+    const isAnnual = state.billingPeriod === "ANNUAL";
+    const activePlan = SUBSCRIPTION_PLANS.find((p) => p.tier === state.subscriptionTier) || SUBSCRIPTION_PLANS[0];
+
+    const planCardsHtml = SUBSCRIPTION_PLANS.map((plan) => {
+      const isSelected = state.subscriptionTier === plan.tier;
+      const priceLabel = plan.tier === "FREE"
+        ? "0,00 €"
+        : (isAnnual ? plan.annualPrice : plan.monthlyPrice);
+      const secondaryLabel = plan.tier === "FREE"
+        ? plan.periodHint
+        : (isAnnual
+            ? `${plan.monthlyPrice} si prefieres pago mensual · ${plan.periodHint}`
+            : `O ${plan.annualPrice} (-30 % aprox.) · ${plan.periodHint}`);
+
+      return `
+        <article class="card" style="border-color:${isSelected ? "var(--status-confirmed)" : "var(--border-subtle)"};border-width:${isSelected ? "2px" : "1.5px"};">
+          <div class="section-title-row">
+            <div>
+              <strong>${plan.title}</strong>
+              <div style="font-size:20px;font-weight:800;color:var(--brand-accent);margin-top:2px;">${priceLabel}</div>
+            </div>
+            <div class="badge-row">
+              <span class="meta-chip">Vehículos: ${plan.vehicleLimit}</span>
+              ${isSelected ? '<span class="conf-badge conf-badge--confirmed">Plan activo</span>' : ""}
+            </div>
+          </div>
+          <div class="card__desc">${secondaryLabel}</div>
+          <ul class="perm-list" style="margin-top:4px;">
+            ${plan.features.map((feat) => `<li>${feat}</li>`).join("")}
+          </ul>
+          <button
+            type="button"
+            class="${isSelected ? "btn-secondary" : "btn-primary"} btn-sm"
+            data-proto-plan="${plan.tier}"
+            ${isSelected ? "disabled" : ""}
+          >
+            ${isSelected ? "Plan activo en prototipo" : `Activar ${plan.tier} en prototipo`}
+          </button>
+        </article>
+      `;
+    }).join("");
+
+    const comparisonRows = [
+      ["Alertas esenciales seguridad (radares, STOP, Ceda, peatones)", "✓", "✓", "✓"],
+      ["Publicidad invasiva en arranque o conducción", "0", "0", "0"],
+      ["Navegación HUD online y límites con fuente/confianza", "✓", "✓", "✓"],
+      ["Mapas y rutas 100 % offline (CCAA / Provincia)", "—", "✓", "✓"],
+      ["Comparador avanzado hasta 3 rutas (costes, peajes, eco)", "—", "✓", "✓"],
+      ["Vehículos y restricciones pesados/ZBE", "1 vehículo", "Hasta 3", "Ilimitados"],
+      ["Android Auto / CarPlay y AEMET completos", "Básico", "✓", "✓"],
+      ["Road Stats historial ampliado y exportación", "7 días", "✓", "✓"],
+      ["ROADGUARD PREDICT", "—", "Resumen", "Completo"],
+      ["ROAD AI en vivo (local en dispositivo, 0 bytes)", "—", "—", "✓"]
+    ];
+
+    return `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="border-color:var(--status-confirmed);background-color:var(--status-confirmed-bg);">
+          <div class="badge-row">
+            <span class="conf-badge conf-badge--confirmed">100 % Seguridad Vial Gratuita</span>
+            <span class="conf-badge conf-badge--inferred">Simulación interactiva · Selector local</span>
+          </div>
+          <p class="card__desc" style="color:var(--text-primary);">
+            <strong>Cero muros de pago en seguridad vial y cero publicidad invasiva.</strong>
+            Plan simulado actual: <strong>${activePlan.title}</strong> (${isAnnual ? activePlan.annualPrice : activePlan.monthlyPrice}).
+          </p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Periodo de facturación simulado">
+          <button type="button" class="${!isAnnual ? "btn-primary" : "btn-secondary"} btn-sm" data-proto-billing="MONTHLY">
+            Mensual
+          </button>
+          <button type="button" class="${isAnnual ? "btn-primary" : "btn-secondary"} btn-sm" data-proto-billing="ANNUAL">
+            Anual (-30 % aprox.)
+          </button>
+        </div>
+
+        ${planCardsHtml}
+
+        <div class="card">
+          <strong>Comparativa transparente (Modelo Ético)</strong>
+          <div class="table-wrap">
+            <table class="config-table">
+              <thead>
+                <tr>
+                  <th>Prestación</th>
+                  <th>FREE</th>
+                  <th>PREMIUM</th>
+                  <th>PLUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${comparisonRows.map(([feat, f, p, pp]) => `
+                  <tr>
+                    <td>${feat}</td>
+                    <td><strong>${f}</strong></td>
+                    <td><strong>${p}</strong></td>
+                    <td><strong>${pp}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function openSupportModal(type) {
     const backdrop = document.getElementById("supportModalBackdrop");
     const title = document.getElementById("supportModalTitle");
@@ -1901,12 +2065,8 @@
         </div>
       `;
     } else if (type === "plans") {
-      title.textContent = "P-17 Suscripciones Transparentes (Sin muros en seguridad)";
-      body.innerHTML = `
-        <p><strong>Gratis (FREE · 0 €/mes):</strong> Navegación online completa, 100% de alertas de seguridad vial, radares confirmados, señales DGT, compatibilidad básica ZBE, comunidad y cero publicidad.</p>
-        <p><strong>Premium (PREMIUM):</strong> Mapas 100% offline por provincia/CCAA, comparador avanzado de 3 rutas, multivehículo (hasta 3), meteorología AEMET y estadísticas ampliadas.</p>
-        <p><strong>Premium Plus (PREMIUM_PLUS):</strong> Vehículos ilimitados con gálibo, ROADGUARD PREDICT completo en tiempo real y ROAD AI local en dispositivo (Fase 5).</p>
-      `;
+      title.textContent = "P-17 Modelo de Negocio Ético · Suscripciones Transparentes";
+      body.innerHTML = renderPlansModalBody();
     } else {
       title.textContent = "P-16 Cuenta y Sincronización Opcional";
       body.innerHTML = `
@@ -1947,6 +2107,21 @@
       const modalBtn = e.target.closest("[data-modal]");
       if (modalBtn) {
         openSupportModal(modalBtn.dataset.modal);
+        return;
+      }
+
+      const billingBtn = e.target.closest("[data-proto-billing]");
+      if (billingBtn) {
+        state.billingPeriod = billingBtn.dataset.protoBilling;
+        document.getElementById("supportModalBody").innerHTML = renderPlansModalBody();
+        return;
+      }
+
+      const planBtn = e.target.closest("[data-proto-plan]");
+      if (planBtn) {
+        state.subscriptionTier = planBtn.dataset.protoPlan;
+        document.getElementById("supportModalBody").innerHTML = renderPlansModalBody();
+        updateGlobalChrome();
         return;
       }
 

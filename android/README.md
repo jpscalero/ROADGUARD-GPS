@@ -10,7 +10,7 @@ Documentación técnica del ecosistema Android de **ROADGUARD GPS**, construido 
 | :--- | :--- | :--- |
 | **`:core-navigation`** | Librería pura Kotlin/JVM (`com.roadguard.core`) | Modelos de dominio (`RoadModels`), geodesia/proyección en polilínea (`SpatialMath`), evaluador de límites con márgenes `0/3/5/10/15 km/h` e histéresis (`SpeedLimitEvaluator`), motor anti-paralelas/sentido contrario/geo-compliance `ES/FR/DE/CH` (`AlertFilterEngine`), seguimiento paso a paso con recálculo `> 45 m` (`TurnByTurnTracker`), curvatura de Menger y pendientes (`RoadGuardPredictEngine`), perfiles de vehículo/ZBE (`VehicleProfileModels`), política ética de planes (`SubscriptionModels`) y parser ELM327 de solo lectura (`Obd2ReadOnlyParser`). |
 | **`:road-ai`** | Librería Android (`com.roadguard.roadai`) | Módulo **ROAD AI** (Fase 5): análisis visual local en memoria volátil sin grabación de vídeo (`RoadAiCameraAnalyzer`, `TrafficSignClassifier`, `FrameDeduplicator`, `RoadAiFusionEngine`, `ThermalGovernor`) mediante **CameraX** y **Google LiteRT** (`org.tensorflow.lite.Interpreter`). |
-| **`:app`** | Aplicación Android (`com.roadguard.gps`) | Interfaz Jetpack Compose, mapa vectorial **MapLibre**, servicio GNSS en primer plano (`RoadGuardLocationService`), motor de voz TTS `es-ES` con `AudioFocus` y Bluetooth A2DP/HFP-SCO (`VoiceAlertEngine`), repositorios DataStore/SHA-256 (`RoadGuardSettingsRepository`, `FavoritesRepository`, `OfflineRegionsRepository`), cliente REST (`RoadGuardApiClient`), proyección **Android Auto** (`car/`), lectura pasiva **OBD-II** (`obd/`) y `NavigationViewModel`. |
+| **`:app`** | Aplicación Android (`com.roadguard.gps`) | Interfaz Jetpack Compose, mapa vectorial **MapLibre**, servicio GNSS en primer plano (`RoadGuardLocationService`), motor de voz TTS `es-ES` con `AudioFocus` y Bluetooth A2DP/HFP-SCO (`VoiceAlertEngine`), repositorios DataStore/SHA-256 (`RoadGuardSettingsRepository`, `FavoritesRepository`, `OfflineRegionsRepository`), facturación Google Play (`RoadGuardBillingManager`), cliente REST (`RoadGuardApiClient`), proyección **Android Auto** (`car/`), lectura pasiva **OBD-II** (`obd/`) y `NavigationViewModel`. |
 | **`:watchdog`** | Módulo auxiliar (`com.roadguard.watchdog`) | Módulo auxiliar incluido en el workspace Gradle (`settings.gradle.kts`). |
 
 ---
@@ -32,6 +32,7 @@ Definidas en [libs.versions.toml](file:///c:/Users/jpsca/Desktop/antigravity/apl
 | **Google LiteRT (TFLite)** | `com.google.ai.edge.litert:litert:1.0.1` |
 | **Jetpack Compose BOM** | `2025.02.00` (Material 3 + Icons Extended) |
 | **Coroutines / DataStore / Lifecycle** | Coroutines `1.9.0` · DataStore `1.1.2` · Lifecycle `2.8.7` |
+| **Google Play Billing** | `com.android.billingclient:billing-ktx:7.1.1` |
 | **Cliente HTTP / Tests JVM** | OkHttp `4.12.0` · JUnit Jupiter `5.11.4` |
 
 ---
@@ -55,14 +56,14 @@ El script respeta variables ya definidas en el sistema o busca automáticamente:
 ### En Windows (PowerShell tras cargar `roadguard-env.ps1`)
 ```powershell
 cd android
-.\gradlew.bat :core-navigation:test :road-ai:testDebugUnitTest :app:assembleDebug --stacktrace
+.\gradlew.bat :core-navigation:test :road-ai:testDebugUnitTest :watchdog:testDebugUnitTest :app:assembleDebug --stacktrace
 ```
 
 ### En Linux / macOS / CI
 ```bash
 cd android
 chmod +x ./gradlew
-./gradlew :core-navigation:test :road-ai:testDebugUnitTest :app:assembleDebug --stacktrace
+./gradlew :core-navigation:test :road-ai:testDebugUnitTest :watchdog:testDebugUnitTest :app:assembleDebug --stacktrace
 ```
 
 Artefacto generado en debug:

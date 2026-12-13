@@ -149,6 +149,7 @@ public final class AppViewModel: ObservableObject {
     // Dependencias principales
     public let locationService: LocationManagerService
     public let voiceService: VoiceAlertService
+    public let storeKitManager: StoreKitSubscriptionManager
 
     private let alertFilterEngine = AlertFilterEngine()
     private let speedEvaluator = SpeedLimitEvaluator()
@@ -208,6 +209,10 @@ public final class AppViewModel: ObservableObject {
     @Published public var anonymousTelemetryOptIn: Bool = false
     @Published public var localHistoryEvents: [String] = []
 
+    // Suscripciones StoreKit 2 (FREE / PREMIUM / PREMIUM_PLUS)
+    @Published public var subscriptionTier: SubscriptionTier = .FREE
+    @Published public var billingPeriod: BillingPeriod = .NONE
+
     // Diagnóstico OBD-II solo lectura
     @Published public var obd2StatusText: String = "OBD-II inactivo (modo GNSS)"
     @Published public var lastObd2SpeedKmh: Int? = nil
@@ -228,13 +233,48 @@ public final class AppViewModel: ObservableObject {
     private static let prefsStorageKey = "roadguard_ios_alert_preferences_v1"
     private static let audioStorageKey = "roadguard_ios_audio_mode_v1"
     private static let languageStorageKey = "roadguard_ios_language_v1"
+    private static let subscriptionTierStorageKey = "roadguard_ios_subscription_tier_v1"
+    private static let billingPeriodStorageKey = "roadguard_ios_billing_period_v1"
 
     private init() {
         self.locationService = LocationManagerService()
         self.voiceService = VoiceAlertService()
+        self.storeKitManager = StoreKitSubscriptionManager()
         restorePersistedSettings()
+        self.storeKitManager.onEntitlementChanged = { [weak self] tier, period in
+            self?.setSubscription(tier: tier, period: period)
+        }
         bindLocationUpdates()
         refreshRouteCatalogPresets()
+    }
+
+    public func hasEntitlement(_ feature: FeatureKey) -> Bool {
+        EntitlementPolicy.isFeatureEnabled(tier: subscriptionTier, feature: feature)
+    }
+
+    public func setSubscription(tier: SubscriptionTier, period: BillingPeriod) {
+        subscriptionTier = tier
+        billingPeriod = tier == .FREE ? .NONE : period
+        UserDefaults.standard.set(tier.rawValue, forKey: Self.subscriptionTierStorageKey)
+        UserDefaults.standard.set(billingPeriod.rawValue, forKey: Self.billingPeriodStorageKey)
+
+        let baselineCategories = EntitlementPolicy.enforceSafetyBaseline(
+            tier: tier,
+            selectedCategories: preferences.enabledCategories
+        )
+        if baselineCategories != preferences.enabledCategories {
+            updatePreferences { prefs in
+                prefs.enabledCategories = baselineCategories
+            }
+        }
+    }
+
+    public func purchaseSubscription(tier: SubscriptionTier, period: BillingPeriod) async -> Bool {
+        let purchased = await storeKitManager.purchase(tier: tier, period: period)
+        if purchased {
+            setSubscription(tier: tier, period: period)
+        }
+        return purchased
     }
 
     public func updatePreferences(_ transform: (inout AlertPreferences) -> Void) {
@@ -359,6 +399,8 @@ public final class AppViewModel: ObservableObject {
             "anonymous_telemetry_opt_in": anonymousTelemetryOptIn,
             "geo_country": geoCountry.rawValue,
             "language": selectedLanguage.rawValue,
+            "subscription_tier": subscriptionTier.rawValue,
+            "billing_period": billingPeriod.rawValue,
             "speed_margin_kmh": preferences.speedMarginKmh,
             "local_history_entries_count": localHistoryEvents.count,
             "local_history": localHistoryEvents
@@ -622,6 +664,18 @@ public final class AppViewModel: ObservableObject {
             selectedLanguage = lang
             voiceService.preferredLanguageCode = lang.rawValue
         }
+        if let rawTier = UserDefaults.standard.string(forKey: Self.subscriptionTierStorageKey),
+           let tier = SubscriptionTier(rawValue: rawTier) {
+            subscriptionTier = tier
+        }
+        if let rawPeriod = UserDefaults.standard.string(forKey: Self.billingPeriodStorageKey),
+           let period = BillingPeriod(rawValue: rawPeriod) {
+            billingPeriod = subscriptionTier == .FREE ? .NONE : period
+        }
+        preferences.enabledCategories = EntitlementPolicy.enforceSafetyBaseline(
+            tier: subscriptionTier,
+            selectedCategories: preferences.enabledCategories
+        )
     }
 
     // MARK: - Datos DEMO de referencia etiquetados

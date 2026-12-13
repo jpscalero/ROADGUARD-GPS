@@ -17,9 +17,10 @@ ios/
 │   ├── SpeedLimitEvaluator.swift               # Márgenes 0/3/5/10/15, histéresis y regla RV-01 UNKNOWN
 │   ├── AlertFilterEngine.swift                 # Anti-paralelas, sentido contrario, cooldown y geo-compliance
 │   ├── RoadGuardPredictEngine.swift            # Motor predictivo contextual etiquetado como INFERRED
-│   └── Obd2ReadOnlyParser.swift                # Parser ELM327 estrictamente de solo lectura
+│   ├── Obd2ReadOnlyParser.swift                # Parser ELM327 estrictamente de solo lectura
+│   └── SubscriptionModels.swift                # Catálogo ético FREE/PREMIUM/PREMIUM_PLUS y EntitlementPolicy
 ├── Tests/RoadGuardCoreTests/
-│   └── RoadGuardCoreTests.swift                # Suite XCTest de paridad espacial, Predict y OBD-II
+│   └── RoadGuardCoreTests.swift                # Suite XCTest (6 métodos) de paridad, Predict, OBD-II y planes
 └── RoadGuardApp/                               # Capa de aplicación SwiftUI + Servicios + CarPlay
     ├── Info.plist                              # Permisos GNSS/Audio/Cámara opcional y escena CarPlay
     ├── RoadGuardApp.swift                      # Punto de entrada @main SwiftUI y TabView principal
@@ -29,10 +30,12 @@ ios/
     ├── MapLibreMapView.swift                   # UIViewRepresentable sobre MapLibre iOS + atribución OSM
     ├── NavigationView.swift                    # HUD de conducción, velocímetro tabular y disco R-301 / "--"
     ├── SearchRoutesView.swift                  # Comparador de rutas, distintivo ZBE y bloqueo > 10 km/h
-    ├── SettingsView.swift                      # Perfiles, márgenes, distancias, idioma, tema y geo-compliance
+    ├── SettingsView.swift                      # Perfiles, márgenes, distancias, idioma, tema, planes y geo-compliance
+    ├── StoreKitSubscriptionManager.swift       # Gestor StoreKit 2 (#if canImport(StoreKit)) con SKUs oficiales
+    ├── SubscriptionsView.swift                 # Pantalla de suscripciones Mensual/Anual, matriz y restauración
     ├── PrivacyView.swift                       # Controles RGPD opt-in, exportación JSON (Art. 20) y borrado (Art. 17)
     ├── CarPlaySceneDelegate.swift              # CPTemplateApplicationSceneDelegate con plantillas oficiales
-    └── Resources/Localizable.xcstrings         # Catálogo String Catalog en es-ES, ca, eu, gl y en
+    └── Resources/Localizable.xcstrings         # String Catalog (77 claves) en es-ES, ca, eu, gl y en
 ```
 
 ---
@@ -55,7 +58,9 @@ Definida en [`Package.swift`](Package.swift) para plataformas `.iOS(.v16)` y `.m
   - Bloquea comandos de escritura, borrado de DTCs (`04`) o tramas UDS/CAN arbitrarias devolviendo `.WRITE_COMMAND_BLOCKED`.
   - Decodifica PID `0x0D` (velocidad), `0x0C` (RPM), `0x05` (temperatura refrigerante) y `ATRV` (voltaje), activando `shouldFallbackToGnss = true` ante `NO DATA`, `CAN ERROR` o respuestas corruptas de dongles clones.
 
-La suite [`RoadGuardCoreTests.swift`](Tests/RoadGuardCoreTests/RoadGuardCoreTests.swift) cubre `SpatialMath`, `AlertFilterEngine`, `SpeedLimitEvaluator`, `RoadGuardPredictEngine` y `Obd2ReadOnlyParser`.
+- **`SubscriptionModels.swift`:** Catálogo real `SubscriptionCatalog` (`FREE` `0,00 €`, `PREMIUM` `2,99 €/mes` o `24,99 €/año`, `PREMIUM_PLUS` `5,99 €/mes` o `49,99 €/año`) y `EntitlementPolicy` con límites de vehículos (`1`, `3`, ilimitados) garantizando el `100 %` de la seguridad vial esencial en `FREE`.
+
+La suite [`RoadGuardCoreTests.swift`](Tests/RoadGuardCoreTests/RoadGuardCoreTests.swift) (`6` métodos `XCTest`) cubre `SpatialMath`, `AlertFilterEngine`, `SpeedLimitEvaluator`, `RoadGuardPredictEngine`, `Obd2ReadOnlyParser` y `SubscriptionCatalog`/`EntitlementPolicy`.
 
 ---
 
@@ -65,7 +70,7 @@ La suite [`RoadGuardCoreTests.swift`](Tests/RoadGuardCoreTests/RoadGuardCoreTest
 - **Localización GNSS (`LocationManagerService.swift`):** `CLLocationManager` configurado para navegación automotriz (`kCLLocationAccuracyBestForNavigation`, `allowsBackgroundLocationUpdates = true`), filtrado de saltos multipath (`> 240 km/h` o precisión `> 75 m`) y watchdog de pérdida/recuperación en túneles.
 - **Voz y audio vehicular (`VoiceAlertService.swift`):** `AVSpeechSynthesizer` con prioridad `es-ES` y adaptación al idioma activo (`ca-ES`, `eu-ES`, `gl-ES`, `en-GB`), `AVAudioSession` con `.duckOthers` y soporte `AUTO_A2DP` / `BLUETOOTH_HFP_SCO` / `PHONE_SPEAKER` ordenado por las 4 prioridades (`AlertPriority`).
 - **Mapa nativo (`MapLibreMapView.swift`):** `UIViewRepresentable` sobre `MapLibre` iOS (`#if canImport(MapLibre)` con respaldo `#if canImport(MapKit)` cuando se compila sin el binario de MapLibre), estilo nocturno/diurno, caída offline segura, botón de recentrado `56 × 56 pt` y atribución visible `© OpenStreetMap contributors`.
-- **Pantallas SwiftUI:** [`RoadGuardApp.swift`](RoadGuardApp/RoadGuardApp.swift), [`NavigationView.swift`](RoadGuardApp/NavigationView.swift), [`SearchRoutesView.swift`](RoadGuardApp/SearchRoutesView.swift) (comparador de rutas y distintivo ambiental ZBE), [`SettingsView.swift`](RoadGuardApp/SettingsView.swift) y [`PrivacyView.swift`](RoadGuardApp/PrivacyView.swift) (principio de cero historial continuo por defecto, toggles opt-in, exportación JSON Art. 20 y borrado inmediato Art. 17 RGPD).
+- **Pantallas SwiftUI y StoreKit 2:** [`RoadGuardApp.swift`](RoadGuardApp/RoadGuardApp.swift), [`NavigationView.swift`](RoadGuardApp/NavigationView.swift), [`SearchRoutesView.swift`](RoadGuardApp/SearchRoutesView.swift) (comparador de rutas y distintivo ambiental ZBE), [`SettingsView.swift`](RoadGuardApp/SettingsView.swift), [`SubscriptionsView.swift`](RoadGuardApp/SubscriptionsView.swift) + [`StoreKitSubscriptionManager.swift`](RoadGuardApp/StoreKitSubscriptionManager.swift) (`StoreKit 2` con `#if canImport(StoreKit)`) y [`PrivacyView.swift`](RoadGuardApp/PrivacyView.swift) (principio de cero historial continuo por defecto, toggles opt-in, exportación JSON Art. 20 y borrado inmediato Art. 17 RGPD).
 
 ---
 
@@ -81,7 +86,7 @@ Implementada en [`CarPlaySceneDelegate.swift`](RoadGuardApp/CarPlaySceneDelegate
 
 ## 5. Soporte Multilingüe (`Localizable.xcstrings`)
 
-El catálogo [`RoadGuardApp/Resources/Localizable.xcstrings`](RoadGuardApp/Resources/Localizable.xcstrings) contiene **61 claves** traducidas íntegramente en los **5 idiomas** configurados en `Info.plist` (`CFBundleLocalizations`):
+El catálogo [`RoadGuardApp/Resources/Localizable.xcstrings`](RoadGuardApp/Resources/Localizable.xcstrings) contiene **77 claves** traducidas íntegramente en los **5 idiomas** configurados en `Info.plist` (`CFBundleLocalizations`):
 
 | Código | Idioma | Uso principal |
 | :--- | :--- | :--- |

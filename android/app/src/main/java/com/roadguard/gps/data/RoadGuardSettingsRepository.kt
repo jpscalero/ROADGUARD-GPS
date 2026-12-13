@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.roadguard.core.AlertPreferences
 import com.roadguard.core.AudioOutputMode
+import com.roadguard.core.BillingPeriod
 import com.roadguard.core.EnforcementCategory
 import com.roadguard.core.FuelType
 import com.roadguard.core.GeoPoint
@@ -54,6 +55,11 @@ class RoadGuardSettingsRepository(context: Context) {
         runCatching { SubscriptionTier.valueOf(raw) }.getOrDefault(SubscriptionTier.FREE)
     }
 
+    val billingPeriodFlow: Flow<BillingPeriod> = dataStore.data.map { prefs ->
+        val raw = prefs[KEY_BILLING_PERIOD] ?: BillingPeriod.NONE.name
+        runCatching { BillingPeriod.valueOf(raw) }.getOrDefault(BillingPeriod.NONE)
+    }
+
     val vehiclesFlow: Flow<List<VehicleProfile>> = dataStore.data.map { prefs ->
         val raw = prefs[KEY_VEHICLES_JSON]
         if (raw.isNullOrBlank()) DEFAULT_VEHICLES else decodeVehicles(raw).ifEmpty { DEFAULT_VEHICLES }
@@ -66,6 +72,20 @@ class RoadGuardSettingsRepository(context: Context) {
     suspend fun setSubscriptionTier(tier: SubscriptionTier) {
         dataStore.edit { prefs ->
             prefs[KEY_SUBSCRIPTION_TIER] = tier.name
+        }
+    }
+
+    suspend fun setBillingPeriod(period: BillingPeriod) {
+        dataStore.edit { prefs ->
+            prefs[KEY_BILLING_PERIOD] = period.name
+        }
+    }
+
+    suspend fun setSubscription(tier: SubscriptionTier, period: BillingPeriod) {
+        val normalizedPeriod = if (tier == SubscriptionTier.FREE) BillingPeriod.NONE else period
+        dataStore.edit { prefs ->
+            prefs[KEY_SUBSCRIPTION_TIER] = tier.name
+            prefs[KEY_BILLING_PERIOD] = normalizedPeriod.name
         }
     }
 
@@ -157,6 +177,8 @@ class RoadGuardSettingsRepository(context: Context) {
             put("rgpd_policy", "Procesamiento local prioritario; sin almacenamiento permanente de trazas GPS personales en servidor")
             put("preferences", JSONObject(encodePreferences(prefs)))
             put("audio_output_mode", snapshot[KEY_AUDIO_MODE] ?: AudioOutputMode.AUTO_A2DP.name)
+            put("subscription_tier", snapshot[KEY_SUBSCRIPTION_TIER] ?: SubscriptionTier.FREE.name)
+            put("subscription_billing_period", snapshot[KEY_BILLING_PERIOD] ?: BillingPeriod.NONE.name)
             put("cached_offline_elements_count", cachedElements)
             put("local_history_entries_count", history.length())
             put("local_history", history)
@@ -353,6 +375,7 @@ class RoadGuardSettingsRepository(context: Context) {
         private val KEY_OFFLINE_CATALOG_JSON = stringPreferencesKey("offline_catalog_json")
         private val KEY_LOCAL_HISTORY_JSON = stringPreferencesKey("local_history_json")
         private val KEY_SUBSCRIPTION_TIER = stringPreferencesKey("subscription_tier")
+        private val KEY_BILLING_PERIOD = stringPreferencesKey("subscription_billing_period")
         private val KEY_VEHICLES_JSON = stringPreferencesKey("vehicles_json")
         private val KEY_ACTIVE_VEHICLE_ID = stringPreferencesKey("active_vehicle_id")
 

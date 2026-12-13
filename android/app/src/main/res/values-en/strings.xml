@@ -36,6 +36,10 @@
     <string name="home_location_searching">Searching for GPS…</string>
     <string name="home_location_active">GPS location active · ±%1$d m</string>
     <string name="home_location_stopped">GPS stopped</string>
+    <string name="home_plan_free">Plan: FREE</string>
+    <string name="home_plan_premium">Plan: PREMIUM</string>
+    <string name="home_plan_premium_plus">Plan: PREMIUM+</string>
+    <string name="home_plan_chip_a11y">Active plan %1$s. Tap to open Plans</string>
 
     <!-- Navigation HUD & Speedometer -->
     <string name="speed_unit_kmh">km/h</string>
@@ -104,11 +108,17 @@
     <string name="routes_comparator_title">Route comparison</string>
     <string name="routes_consumption_disclaimer">Estimated use for this vehicle and route.</string>
     <string name="routes_select_button">Select route in HUD</string>
+    <string name="routes_premium_comparator_banner">The advanced multi-route comparator (up to 3 routes, toll costs, and eco optimization) unlocks in PREMIUM. Safe navigation stays free.</string>
+    <string name="routes_open_plans_cta">View PREMIUM plan</string>
 
     <!-- Signs, ROADGUARD PREDICT & ROAD AI (Phase 2/5) -->
     <string name="signals_predict_title">Signs and anticipation</string>
     <string name="signals_catalog_title">Signs on this road</string>
     <string name="predict_section_title">Anticipation</string>
+    <string name="signals_safety_always_active">Road safety signs (STOP, give way, pedestrian crossings, traffic lights, and speed limits) are always active for free.</string>
+    <string name="signals_predict_plus_banner">Full real-time ROADGUARD PREDICT and live on-device ROAD AI (100% local vision, 0 bytes uploaded) belong to PREMIUM_PLUS.</string>
+    <string name="signals_predict_plus_active">Full ROADGUARD PREDICT and live ROAD AI are active on your PREMIUM+ plan.</string>
+    <string name="signals_open_plans_cta">View PREMIUM+ plan</string>
 
     <!-- Community & Hazards (Phase 3) -->
     <string name="community_title">Hazards &amp; Road Community</string>
@@ -126,8 +136,43 @@
     <string name="tab_plans">Plans</string>
     <string name="services_no_inventory_disclaimer">No live prices or parking space counts.</string>
     <string name="stats_neutral_disclaimer">Summary of your trips.</string>
+    <string name="stats_export_title">Extended history &amp; export (GPX / CSV / JSON)</string>
+    <string name="stats_export_available">Available on your active plan (%1$s). Unknown-limit segments never penalize your metrics.</string>
+    <string name="stats_export_premium_required">The FREE plan includes the basic summary. Extended history and GPX/CSV/JSON export unlock in PREMIUM.</string>
     <string name="offline_sha_label">SHA-256 integrity check</string>
+    <string name="offline_premium_required">100% offline regional maps and routing unlock in PREMIUM (€2.99/mo or €24.99/yr). Active route cache and road safety remain free.</string>
+    <string name="offline_unlock_button">Unlock in Plans (PREMIUM)</string>
+    <string name="vehicles_quota_summary">Configured vehicles: %1$d / %2$s</string>
+    <string name="vehicles_premium_required">FREE includes 1 standard vehicle. Up to 3 vehicles (incl. truck/van dimensions and LEZ rules) unlock in PREMIUM, and unlimited in PREMIUM_PLUS.</string>
+    <string name="vehicles_plus_required">You have reached the %1$d-vehicle limit for PREMIUM. Upgrade to PREMIUM_PLUS for unlimited vehicles.</string>
     <string name="plans_safety_free_guarantee">Safety alerts are always free.</string>
+    <string name="plans_ethical_title">Ethical model: 100% free safety and zero ads</string>
+    <string name="plans_ethical_body">Official speed cameras, critical SRTI hazards, STOP, Give Way, pedestrian crossings, traffic lights, sourced R-301 limits, and core navigation never have paywalls or intrusive ads.</string>
+    <string name="plans_billing_status_title">Google Play Billing Status</string>
+    <string name="plans_billing_connecting">Checking Google Play Billing status…</string>
+    <string name="plans_billing_debug_badge">Local evaluation enabled (debug)</string>
+    <string name="plans_billing_store_ready">Play Store connected</string>
+    <string name="plans_billing_store_offline">Play Store live catalog unavailable</string>
+    <string name="plans_restore_purchases">Restore purchases</string>
+    <string name="plans_period_monthly">Monthly</string>
+    <string name="plans_period_annual">Annual (~30% off)</string>
+    <string name="plans_price_free">€0.00/mo</string>
+    <string name="plans_unit_month_short">mo</string>
+    <string name="plans_unit_year_short">yr</string>
+    <string name="plans_vehicles_limit_label">Vehicles</string>
+    <string name="plans_vehicles_one">1 vehicle</string>
+    <string name="plans_vehicles_up_to">Up to %1$d (incl. heavy)</string>
+    <string name="plans_vehicles_unlimited">Unlimited</string>
+    <string name="plans_active_badge">Active plan</string>
+    <string name="plans_activate_free">Use Free plan</string>
+    <string name="plans_subscribe_action">Subscribe to %1$s</string>
+    <string name="plans_activate_debug_action">Activate %1$s (local eval)</string>
+    <string name="plans_comparison_title">Transparent feature comparison</string>
+    <string name="plans_col_feature">Feature</string>
+    <string name="plans_col_free">FREE</string>
+    <string name="plans_col_premium">PREMIUM</string>
+    <string name="plans_col_plus">PLUS</string>
+    <string name="plans_cta_unlock">View Plans</string>
 
     <!-- Settings -->
     <string name="settings_title">Alert Settings</string>

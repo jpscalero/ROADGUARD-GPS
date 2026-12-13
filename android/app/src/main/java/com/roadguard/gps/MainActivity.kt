@@ -1,6 +1,7 @@
 package com.roadguard.gps
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -32,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -105,9 +107,14 @@ private fun RoadGuardRootApp(
     val offlineRegions by viewModel.offlineRegions.collectAsStateWithLifecycle()
     val statsSummary by viewModel.statsSummary.collectAsStateWithLifecycle()
     val subscriptionTier by viewModel.subscriptionTier.collectAsStateWithLifecycle()
+    val billingState by viewModel.billingState.collectAsStateWithLifecycle()
+    val selectedBillingPeriod by viewModel.selectedBillingPeriod.collectAsStateWithLifecycle()
+    val subscriptionNotice by viewModel.subscriptionNotice.collectAsStateWithLifecycle()
     val communityReports by viewModel.communityReports.collectAsStateWithLifecycle()
 
+    val activity = context as? Activity
     var currentDestination by rememberSaveable { mutableStateOf(RoadGuardDestination.HOME) }
+    var servicesInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var hasLocationPermission by remember {
         mutableStateOf(checkLocationPermission(context))
     }
@@ -144,13 +151,35 @@ private fun RoadGuardRootApp(
     val drivingLockMessage = stringResource(R.string.driving_lock_notice)
     val isDrivingLocked = uiState.currentSpeedKmh > 10
 
+    LaunchedEffect(subscriptionNotice) {
+        val notice = subscriptionNotice ?: return@LaunchedEffect
+        if (notice.isNotBlank()) {
+            snackbarHostState.showSnackbar(notice)
+        }
+        viewModel.clearSubscriptionNotice()
+    }
+
     val navigateSafely: (RoadGuardDestination) -> Unit = { target ->
         if (isDrivingLocked && target.restrictedWhileDriving) {
             scope.launch {
                 snackbarHostState.showSnackbar(drivingLockMessage)
             }
         } else {
+            if (target == RoadGuardDestination.SERVICES_HUB) {
+                servicesInitialTab = 0
+            }
             currentDestination = target
+        }
+    }
+
+    val openPlansScreen: () -> Unit = {
+        if (isDrivingLocked) {
+            scope.launch {
+                snackbarHostState.showSnackbar(drivingLockMessage)
+            }
+        } else {
+            servicesInitialTab = 4
+            currentDestination = RoadGuardDestination.SERVICES_HUB
         }
     }
 
@@ -211,6 +240,7 @@ private fun RoadGuardRootApp(
                     RoadGuardDestination.HOME -> HomeScreen(
                         uiState = uiState,
                         hasLocationPermission = hasLocationPermission,
+                        subscriptionTier = subscriptionTier,
                         onRequestLocationPermission = requestPermissionsSafely,
                         onStartNavigation = {
                             if (!hasLocationPermission) {
@@ -233,6 +263,7 @@ private fun RoadGuardRootApp(
                         onOpenServicesHub = { navigateSafely(RoadGuardDestination.SERVICES_HUB) },
                         onOpenSettings = { navigateSafely(RoadGuardDestination.SETTINGS) },
                         onOpenPrivacy = { navigateSafely(RoadGuardDestination.PRIVACY) },
+                        onOpenPlans = openPlansScreen,
                         onToggleBackgroundTracking = { enable ->
                             if (enable && !hasLocationPermission) {
                                 requestPermissionsSafely()
@@ -261,6 +292,7 @@ private fun RoadGuardRootApp(
                         searchResults = searchResults,
                         routes = routes,
                         favorites = favorites,
+                        activeTier = subscriptionTier,
                         onSearchPlaces = viewModel::searchPlaces,
                         onCompareRoutesTo = viewModel::compareRoutesTo,
                         onSelectRoute = { routeId ->
@@ -269,6 +301,7 @@ private fun RoadGuardRootApp(
                         },
                         onSaveFavorite = viewModel::saveFavorite,
                         onRemoveFavorite = viewModel::removeFavorite,
+                        onOpenPlans = openPlansScreen,
                         onReturnToNavigation = {
                             currentDestination = RoadGuardDestination.NAVIGATION
                         }
@@ -276,7 +309,9 @@ private fun RoadGuardRootApp(
 
                     RoadGuardDestination.SIGNALS_PREDICT -> SignalsPredictScreen(
                         catalogElements = catalogElements,
-                        predictEvents = predictEvents
+                        predictEvents = predictEvents,
+                        activeTier = subscriptionTier,
+                        onOpenPlans = openPlansScreen
                     )
 
                     RoadGuardDestination.COMMUNITY -> CommunityHazardsScreen(
@@ -297,10 +332,17 @@ private fun RoadGuardRootApp(
                         vehicles = vehicles,
                         activeVehicleId = activeVehicleId,
                         subscriptionTier = subscriptionTier,
+                        initialTab = servicesInitialTab,
+                        billingState = billingState,
+                        selectedBillingPeriod = selectedBillingPeriod,
                         onSelectVehicle = viewModel::selectVehicle,
                         onAddOrUpdateVehicle = viewModel::addOrUpdateVehicle,
                         onDownloadOfflineRegion = viewModel::downloadOfflineRegion,
-                        onSetSubscriptionTier = viewModel::setSubscriptionTier,
+                        onSelectBillingPeriod = viewModel::setBillingPeriod,
+                        onPurchaseOrActivatePlan = { tier ->
+                            viewModel.purchaseOrActivatePlan(activity, tier)
+                        },
+                        onRestorePurchases = viewModel::restorePurchases,
                         onReturnToNavigation = {
                             currentDestination = RoadGuardDestination.NAVIGATION
                         }

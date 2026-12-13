@@ -26,7 +26,7 @@ Backend geoespacial, de seguridad vial, enrutamiento y sincronización en tiempo
 | 14 | [services_poi.py](roadguard_api/services_poi.py) | POIs y servicios (12 categorías: gasolineras, carga eléctrica, aparcamientos, áreas de descanso/servicio, talleres, hospitales, farmacias, restaurantes, hoteles, aseos, fuentes y turísticos) con regla anti-invención (`fuel_price_eur_l=None`, `available_spots=None` / `"Disponibilidad no confirmada"`). |
 | 15 | [road_ai_fusion.py](roadguard_api/road_ai_fusion.py) | Fusión multi-sensor ROAD AI diferenciando estrictamente 5 orígenes (`VISUAL_AI`, `OPEN_MAP`/`OFFICIAL`, `COMMUNITY`, `INFERRED`, `UNVERIFIED`) y detección de discrepancias sin anular la primacía física. |
 | 16 | [obd2_parser.py](roadguard_api/obd2_parser.py) | Parser ELM327 OBD-II **estrictamente solo-lectura** para PIDs Modo 01 (`010D`, `010C`, `0105`, `012F`, `0142`), bloqueando comandos de escritura/borrado DTC (`04`, `08`, `2E`, `ATSH`, etc.). |
-| 17 | [subscriptions.py](roadguard_api/subscriptions.py) | Gestión de niveles (`FREE`, `PREMIUM`, `PREMIUM_PLUS`) garantizando que las alertas esenciales de seguridad vial nunca se bloquean tras muro de pago ni muestran publicidad invasiva. |
+| 17 | [subscriptions.py](roadguard_api/subscriptions.py) | Catálogo ético (`FREE`, `PREMIUM`, `PREMIUM_PLUS`), precios mensuales/anuales, límites de vehículos (`1`/`3`/ilimitados) y restauración garantizando que las alertas esenciales de seguridad vial nunca se bloquean ni muestran publicidad invasiva. |
 | 18 | [storage.py](roadguard_api/storage.py) | Capa de persistencia SQLite (`:memory:` o disco con modo WAL y `RLock`), carga del catálogo de referencia, deduplicación por `Idempotency-Key`, bloqueo legal `LO 4/2015`, geo-cumplimiento (`ES`/`FR`/`DE`/`CH`), exportación y borrado/anonimización RGPD. |
 | 19 | [server.py](roadguard_api/server.py) | Servidor HTTP REST + SSE sobre `ThreadingHTTPServer` (`create_app`, `run_server`, `build_arg_parser`, `main`). |
 
@@ -137,7 +137,7 @@ docker compose up --build
 | | `GET` / `POST /v1/vehicles` | Perfiles físicos y distintivo ambiental DGT (`0`, `ECO`, `C`, `B`, `NONE`). |
 | | `GET` / `PUT /v1/settings` | Preferencias (`speed_margin_kmh` en `0, 3, 5, 10, 15`, audio, Bluetooth). |
 | **Autenticación y Planes** | `POST /v1/auth/register`, `login`, `refresh`, `logout`, `GET /v1/auth/me` | PBKDF2-HMAC-SHA256 + Bearer JWT (15 min) + rotación y detección de reutilización. |
-| | `GET` / `PUT /v1/subscriptions`, `GET /v1/subscriptions/check` | Niveles `FREE`/`PREMIUM`/`PREMIUM_PLUS` sin bloqueo de seguridad básica. |
+| | `GET /v1/subscriptions/catalog`, `GET` / `PUT /v1/subscriptions`, `POST /v1/subscriptions/restore`, `GET /v1/subscriptions/check` | Catálogo `FREE`/`PREMIUM`/`PREMIUM_PLUS`, actualización con hash `SHA-256` del token y restauración sin bloqueo de seguridad básica. |
 | **Offline, Stats, AI, OBD, SSE** | `GET /v1/offline/regions` | Catálogo CC.AA. (`ES-MD`, `ES-CT`, `ES-AN`, `ES-PV`, `ES-VC`, `ES-GA`, `ES-ALL`). |
 | | `GET /v1/offline/regions/{region_id}/download` | Paquete `application/gzip` con cabecera `X-Package-Sha256`. |
 | | `GET` / `POST /v1/stats/trips` | Agregación `daily`/`weekly`/`monthly`/`annual` por vehículo y vía. |

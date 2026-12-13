@@ -559,20 +559,146 @@ class Phases2To6HttpIntegrationTest(unittest.TestCase):
         self.assertTrue(ai_res["decision"]["conflict_detected"])
         self.assertEqual(ai_res["decision"]["recommended_limit_kmh"], 60)
 
-        # 5. Subscriptions FREE garantiza seguridad vial esencial
+        # 5. Subscriptions catálogo ético, compra anual, restauración segura y entitlements
+        st_cat, catalog = self._json_req("GET", "/v1/subscriptions/catalog")
+        self.assertEqual(st_cat, 200)
+        self.assertEqual(catalog["currency"], "EUR")
+        self.assertTrue(catalog["vat_included"])
+        self.assertEqual(catalog["vat_rate_pct"], 21)
+        self.assertFalse(catalog["invasive_ads_enabled"])
+        self.assertFalse(catalog["essential_safety_locked"])
+
+        plans_by_tier = {p["tier"]: p for p in catalog["plans"]}
+        self.assertEqual(set(plans_by_tier.keys()), {"FREE", "PREMIUM", "PREMIUM_PLUS"})
+        self.assertEqual(plans_by_tier["FREE"]["price_monthly_eur"], 0.0)
+        self.assertEqual(plans_by_tier["FREE"]["price_annual_eur"], 0.0)
+        self.assertEqual(plans_by_tier["FREE"]["max_vehicles"], 1)
+        self.assertEqual(plans_by_tier["PREMIUM"]["price_monthly_eur"], 2.99)
+        self.assertEqual(plans_by_tier["PREMIUM"]["price_annual_eur"], 24.99)
+        self.assertEqual(plans_by_tier["PREMIUM"]["max_vehicles"], 3)
+        self.assertEqual(plans_by_tier["PREMIUM"]["product_id_monthly"], "roadguard_premium_monthly")
+        self.assertEqual(plans_by_tier["PREMIUM"]["product_id_annual"], "roadguard_premium_annual")
+        self.assertEqual(plans_by_tier["PREMIUM_PLUS"]["price_monthly_eur"], 5.99)
+        self.assertEqual(plans_by_tier["PREMIUM_PLUS"]["price_annual_eur"], 49.99)
+        self.assertIsNone(plans_by_tier["PREMIUM_PLUS"]["max_vehicles"])
+        self.assertEqual(plans_by_tier["PREMIUM_PLUS"]["product_id_monthly"], "roadguard_premium_plus_monthly")
+        self.assertEqual(plans_by_tier["PREMIUM_PLUS"]["product_id_annual"], "roadguard_premium_plus_annual")
+
+        # FREE por defecto garantiza seguridad vial esencial
         st_sub, sub_free = self._json_req("GET", f"/v1/subscriptions?user_id={uid}")
         self.assertEqual(st_sub, 200)
         self.assertEqual(sub_free["effective_tier"], "FREE")
+        self.assertEqual(sub_free["max_vehicles"], 1)
         self.assertFalse(sub_free["essential_safety_locked"])
         self.assertFalse(sub_free["invasive_ads_enabled"])
         self.assertTrue(sub_free["entitlements"]["ESSENTIAL_SAFETY_ALERTS"])
         self.assertTrue(sub_free["entitlements"]["RADAR_FIXED_OFFICIAL"])
+        self.assertFalse(sub_free["entitlements"]["OFFLINE_MAPS"])
         self.assertFalse(sub_free["entitlements"]["ROAD_AI_LIVE"])
 
         st_chk, chk_res = self._json_req("GET", f"/v1/subscriptions/check?user_id={uid}&feature=ESSENTIAL_SAFETY_ALERTS")
         self.assertEqual(st_chk, 200)
         self.assertTrue(chk_res["allowed"])
         self.assertTrue(chk_res["safety_guarantee"])
+
+        # PUT /v1/subscriptions -> PREMIUM ANNUAL vía GOOGLE_PLAY
+        play_token = "gp-purchase-token-qa-998877"
+        st_put, sub_prem = self._json_req(
+            "PUT",
+            "/v1/subscriptions",
+            payload={
+                "user_id": uid,
+                "tier": "PREMIUM",
+                "status": "ACTIVE",
+                "billing_period": "ANNUAL",
+                "purchase_source": "GOOGLE_PLAY",
+                "product_id": "roadguard_premium_annual",
+                "purchase_token": play_token,
+            },
+        )
+        self.assertEqual(st_put, 200)
+        self.assertEqual(sub_prem["effective_tier"], "PREMIUM")
+        self.assertEqual(sub_prem["billing_period"], "ANNUAL")
+        self.assertEqual(sub_prem["purchase_source"], "GOOGLE_PLAY")
+        self.assertEqual(sub_prem["product_id"], "roadguard_premium_annual")
+        self.assertEqual(sub_prem["max_vehicles"], 3)
+        self.assertTrue(sub_prem["entitlements"]["OFFLINE_MAPS"])
+        self.assertTrue(sub_prem["entitlements"]["VEHICLE_HEAVY_PROFILES"])
+        self.assertTrue(sub_prem["entitlements"]["ANDROID_AUTO_ADVANCED"])
+        self.assertFalse(sub_prem["entitlements"]["ROADGUARD_PREDICT_FULL"])
+        self.assertFalse(sub_prem["entitlements"]["OBD2_TELEMETRY"])
+        self.assertFalse(sub_prem["entitlements"]["ROAD_AI_LIVE"])
+        self.assertFalse(sub_prem["entitlements"]["UNLIMITED_VEHICLES"])
+        self.assertNotIn("purchase_token", sub_prem)
+        self.assertNotIn(play_token, json.dumps(sub_prem))
+
+        # Rechazo de combinaciones inválidas (ej. product_id incompatible con tier)
+        st_bad_sub, bad_sub = self._json_req(
+            "PUT",
+            "/v1/subscriptions",
+            payload={
+                "user_id": uid,
+                "tier": "PREMIUM",
+                "product_id": "roadguard_premium_plus_monthly",
+            },
+        )
+        self.assertEqual(st_bad_sub, 422)
+        self.assertEqual(bad_sub["error_code"], "INVALID_SUBSCRIPTION")
+
+        # POST /v1/subscriptions/restore -> PREMIUM_PLUS almacenando solo SHA-256 del token
+        restore_token = "storekit2-jws-token-qa-secret-5544"
+        st_rst, restored = self._json_req(
+            "POST",
+            "/v1/subscriptions/restore",
+            payload={
+                "user_id": uid,
+                "product_id": "roadguard_premium_plus_annual",
+                "purchase_source": "APPLE_APP_STORE",
+                "purchase_token": restore_token,
+            },
+        )
+        self.assertEqual(st_rst, 200)
+        self.assertEqual(restored["effective_tier"], "PREMIUM_PLUS")
+        self.assertEqual(restored["billing_period"], "ANNUAL")
+        self.assertEqual(restored["purchase_source"], "APPLE_APP_STORE")
+        self.assertEqual(restored["product_id"], "roadguard_premium_plus_annual")
+        self.assertIsNone(restored["max_vehicles"])
+        self.assertFalse(restored["invasive_ads_enabled"])
+        self.assertFalse(restored["essential_safety_locked"])
+        for plus_feat in ("ROADGUARD_PREDICT_FULL", "OBD2_TELEMETRY", "ROAD_AI_LIVE", "UNLIMITED_VEHICLES"):
+            self.assertTrue(restored["entitlements"][plus_feat], f"PREMIUM_PLUS debe habilitar {plus_feat}")
+            st_pchk, pchk = self._json_req("GET", f"/v1/subscriptions/check?user_id={uid}&feature={plus_feat}")
+            self.assertEqual(st_pchk, 200)
+            self.assertTrue(pchk["allowed"])
+
+        self.assertNotIn("purchase_token", restored)
+        self.assertNotIn("purchase_token_hash", restored)
+        self.assertNotIn(restore_token, json.dumps(restored))
+
+        st_get_after, sub_after = self._json_req("GET", f"/v1/subscriptions?user_id={uid}")
+        self.assertEqual(st_get_after, 200)
+        self.assertNotIn(restore_token, json.dumps(sub_after))
+
+        row_tok = self.app.storage._conn.execute(
+            "SELECT purchase_token_hash FROM user_subscriptions WHERE user_id = ?",
+            (uid,),
+        ).fetchone()
+        self.assertIsNotNone(row_tok)
+        self.assertEqual(row_tok["purchase_token_hash"], hashlib.sha256(restore_token.encode("utf-8")).hexdigest())
+
+        # Si expira la suscripción vuelve a FREE pero nunca bloquea seguridad vial esencial
+        st_exp, sub_exp = self._json_req(
+            "PUT",
+            "/v1/subscriptions",
+            payload={"user_id": uid, "tier": "PREMIUM_PLUS", "status": "EXPIRED", "billing_period": "ANNUAL"},
+        )
+        self.assertEqual(st_exp, 200)
+        self.assertEqual(sub_exp["effective_tier"], "FREE")
+        self.assertTrue(sub_exp["entitlements"]["ESSENTIAL_SAFETY_ALERTS"])
+        self.assertFalse(sub_exp["entitlements"]["ROADGUARD_PREDICT_FULL"])
+
+        # Dejar el usuario en FREE limpio antes de continuar
+        self._json_req("PUT", "/v1/subscriptions", payload={"user_id": uid, "tier": "FREE"})
 
         # 6. Search, Favorites y Vehicles
         st_fav, fav = self._json_req(

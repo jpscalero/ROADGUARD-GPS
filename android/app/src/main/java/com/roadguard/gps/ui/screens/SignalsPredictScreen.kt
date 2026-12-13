@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,10 +36,15 @@ import com.roadguard.gps.ui.theme.RoadGuardTheme
 fun SignalsPredictScreen(
     catalogElements: List<RoadElement>,
     predictEvents: List<PredictHazardItem>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeTier: SubscriptionTier = SubscriptionTier.FREE,
+    onOpenPlans: () -> Unit = {}
 ) {
     val palette = RoadGuardTheme.palette
     val typo = RoadGuardTheme.typography
+    val hasLiveRoadAiPlus = activeTier == SubscriptionTier.PREMIUM_PLUS &&
+        EntitlementPolicy.isFeatureEnabled(activeTier, FeatureKey.PREDICT_CORRIDOR) &&
+        EntitlementPolicy.isFeatureEnabled(activeTier, FeatureKey.ROAD_AI_VISION)
 
     Column(
         modifier = modifier
@@ -53,6 +60,20 @@ fun SignalsPredictScreen(
         )
 
         // Señales reales cargadas en el corredor
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            color = palette.confirmedBg,
+            border = BorderStroke(1.5.dp, palette.confirmed)
+        ) {
+            Text(
+                text = stringResource(R.string.signals_safety_always_active),
+                style = typo.hudLabel,
+                color = palette.confirmed,
+                modifier = Modifier.padding(12.dp)
+            )
+        }
+
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -107,6 +128,47 @@ fun SignalsPredictScreen(
                         modifier = Modifier.weight(1f)
                     )
                     VerificationBadge(state = VerificationState.INFERRED)
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (hasLiveRoadAiPlus) palette.confirmedBg else palette.inferredBg,
+                    border = BorderStroke(
+                        1.dp,
+                        if (hasLiveRoadAiPlus) palette.confirmed else palette.inferred
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = if (hasLiveRoadAiPlus) {
+                                stringResource(R.string.signals_predict_plus_active)
+                            } else {
+                                stringResource(R.string.signals_predict_plus_banner)
+                            },
+                            style = typo.caption,
+                            color = if (hasLiveRoadAiPlus) palette.confirmed else palette.textPrimary
+                        )
+                        if (!hasLiveRoadAiPlus) {
+                            OutlinedButton(
+                                onClick = onOpenPlans,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .sizeIn(minHeight = 48.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.5.dp, palette.inferred)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.signals_open_plans_cta),
+                                    style = typo.hudLabel,
+                                    color = palette.inferred
+                                )
+                            }
+                        }
+                    }
                 }
 
                 if (predictEvents.isEmpty()) {

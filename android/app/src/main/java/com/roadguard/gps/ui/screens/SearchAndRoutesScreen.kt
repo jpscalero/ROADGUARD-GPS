@@ -63,11 +63,14 @@ fun SearchAndRoutesScreen(
     onSaveFavorite: (String, Double, Double) -> Unit,
     onRemoveFavorite: (String) -> Unit,
     onReturnToNavigation: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeTier: SubscriptionTier = SubscriptionTier.FREE,
+    onOpenPlans: () -> Unit = {}
 ) {
     val palette = RoadGuardTheme.palette
     val typo = RoadGuardTheme.typography
     val isDrivingLocked = uiState.currentSpeedKmh > 10
+    val hasAdvancedComparator = EntitlementPolicy.isFeatureEnabled(activeTier, FeatureKey.MULTI_ROUTE_COMPARISON)
     val canCompare = !isDrivingLocked && uiState.hasLocationFix &&
         !uiState.isGpsSignalLost && uiState.isBackgroundServiceRunning
     var query by rememberSaveable { mutableStateOf("") }
@@ -293,6 +296,41 @@ fun SearchAndRoutesScreen(
             style = typo.sectionTitle,
             color = palette.textPrimary
         )
+
+        if (!hasAdvancedComparator) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = palette.pendingBg,
+                border = BorderStroke(1.5.dp, palette.pending)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.routes_premium_comparator_banner),
+                        style = typo.body,
+                        color = palette.textPrimary
+                    )
+                    OutlinedButton(
+                        onClick = onOpenPlans,
+                        enabled = !isDrivingLocked,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.5.dp, palette.brandAccent)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.routes_open_plans_cta),
+                            style = typo.hudLabel,
+                            color = palette.brandAccent
+                        )
+                    }
+                }
+            }
+        }
 
         Surface(
             modifier = Modifier.fillMaxWidth(),

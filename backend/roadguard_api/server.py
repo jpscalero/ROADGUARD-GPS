@@ -84,6 +84,11 @@ def _parse_bool_param(query: dict[str, list[str]], name: str) -> bool | None:
     return vals[0].strip().lower() in ("true", "1", "yes", "si", "sí")
 
 
+def _opt_str(payload: dict[str, Any], key: str) -> str | None:
+    val = payload.get(key)
+    return str(val) if val is not None else None
+
+
 class RoadguardApp:
     """Aplicación REST + SSE desacoplada del transporte HTTP."""
 
@@ -425,6 +430,9 @@ class RoadguardApp:
                 uid = (query.get("user_id", ["guest"])[0] or "guest").strip()
                 return HTTPStatus.OK, self.storage.subscriptions.get_subscription(uid)
 
+            if method_u == "GET" and path == "/v1/subscriptions/catalog":
+                return HTTPStatus.OK, self.storage.subscriptions.get_catalog()
+
             if method_u == "PUT" and path == "/v1/subscriptions":
                 payload = self._decode_json(body_bytes)
                 try:
@@ -432,6 +440,23 @@ class RoadguardApp:
                         user_id=str(payload.get("user_id") or ""),
                         tier=str(payload.get("tier") or ""),
                         status=str(payload.get("status") or "ACTIVE"),
+                        billing_period=_opt_str(payload, "billing_period"),
+                        purchase_source=_opt_str(payload, "purchase_source"),
+                        product_id=_opt_str(payload, "product_id"),
+                        purchase_token=_opt_str(payload, "purchase_token"),
+                    )
+                except ValueError as exc:
+                    raise ValidationError(str(exc), "INVALID_SUBSCRIPTION") from exc
+
+            if method_u == "POST" and path == "/v1/subscriptions/restore":
+                payload = self._decode_json(body_bytes) if body_bytes else {}
+                uid = str(payload.get("user_id") or (query.get("user_id", [""])[0] or "")).strip()
+                try:
+                    return HTTPStatus.OK, self.storage.subscriptions.restore_subscription(
+                        user_id=uid,
+                        purchase_token=_opt_str(payload, "purchase_token"),
+                        product_id=_opt_str(payload, "product_id"),
+                        purchase_source=_opt_str(payload, "purchase_source"),
                     )
                 except ValueError as exc:
                     raise ValidationError(str(exc), "INVALID_SUBSCRIPTION") from exc

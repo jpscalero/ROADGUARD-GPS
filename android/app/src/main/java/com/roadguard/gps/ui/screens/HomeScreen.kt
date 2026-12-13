@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -34,9 +36,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.roadguard.core.GeoCountry
 import com.roadguard.core.RoadProfile
+import com.roadguard.core.SubscriptionTier
 import com.roadguard.gps.R
 import com.roadguard.gps.navigation.NavigationUiState
 import com.roadguard.gps.ui.components.DemoSimulationBanner
@@ -57,7 +62,9 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onToggleBackgroundTracking: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subscriptionTier: SubscriptionTier = SubscriptionTier.FREE,
+    onOpenPlans: () -> Unit = {}
 ) {
     val palette = RoadGuardTheme.palette
     val typo = RoadGuardTheme.typography
@@ -75,16 +82,67 @@ fun HomeScreen(
         }
 
         Column {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = typo.caption,
-                color = palette.brandAccent
-            )
-            Text(
-                text = stringResource(R.string.home_headline),
-                style = typo.screenTitle,
-                color = palette.textPrimary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = typo.caption,
+                        color = palette.brandAccent
+                    )
+                    Text(
+                        text = stringResource(R.string.home_headline),
+                        style = typo.screenTitle,
+                        color = palette.textPrimary
+                    )
+                }
+                val planLabel = when (subscriptionTier) {
+                    SubscriptionTier.FREE -> stringResource(R.string.home_plan_free)
+                    SubscriptionTier.PREMIUM -> stringResource(R.string.home_plan_premium)
+                    SubscriptionTier.PREMIUM_PLUS -> stringResource(R.string.home_plan_premium_plus)
+                }
+                val planShort = when (subscriptionTier) {
+                    SubscriptionTier.FREE -> "FREE"
+                    SubscriptionTier.PREMIUM -> "PREMIUM"
+                    SubscriptionTier.PREMIUM_PLUS -> "PREMIUM+"
+                }
+                val planChipDesc = stringResource(R.string.home_plan_chip_a11y, planShort)
+                val isPaid = subscriptionTier != SubscriptionTier.FREE
+                Surface(
+                    onClick = onOpenPlans,
+                    enabled = !isDrivingLocked,
+                    modifier = Modifier
+                        .sizeIn(minHeight = 48.dp)
+                        .semantics { contentDescription = planChipDesc },
+                    shape = RoundedCornerShape(999.dp),
+                    color = if (isPaid) palette.confirmedBg else palette.surface2,
+                    border = BorderStroke(
+                        width = 1.5.dp,
+                        color = if (isPaid) palette.confirmed else palette.brandAccent
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Verified,
+                            contentDescription = null,
+                            tint = if (isPaid) palette.confirmed else palette.brandAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = planLabel,
+                            style = typo.hudLabel,
+                            color = if (isPaid) palette.confirmed else palette.textPrimary
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.home_subtitle),

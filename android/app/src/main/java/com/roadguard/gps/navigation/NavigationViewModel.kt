@@ -1,5 +1,6 @@
 package com.roadguard.gps.navigation
 
+import android.app.Activity
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import com.roadguard.core.AlertFilterEngine
 import com.roadguard.core.AlertPreferences
 import com.roadguard.core.AlertPriority
 import com.roadguard.core.AudioOutputMode
+import com.roadguard.core.BillingPeriod
 import com.roadguard.core.EnforcementCategory
 import com.roadguard.core.EntitlementPolicy
 import com.roadguard.core.FeatureKey
@@ -26,12 +28,19 @@ import com.roadguard.core.SpatialMath
 import com.roadguard.core.SpeedEvaluation
 import com.roadguard.core.SpeedLimitEvaluator
 import com.roadguard.core.SpeedLimitKind
+import com.roadguard.core.SubscriptionCatalog
 import com.roadguard.core.SubscriptionTier
 import com.roadguard.core.TurnByTurnProgress
 import com.roadguard.core.TurnByTurnTracker
 import com.roadguard.core.VehicleProfile
+import com.roadguard.core.VehicleType
 import com.roadguard.core.VerificationState
+import com.roadguard.core.ZbeBadge
+import com.roadguard.gps.BuildConfig
 import com.roadguard.gps.audio.VoiceAlertEngine
+import com.roadguard.gps.billing.BillingActionOutcome
+import com.roadguard.gps.billing.BillingUiState
+import com.roadguard.gps.billing.RoadGuardBillingManager
 import com.roadguard.gps.car.CarNavigationStateBridge
 import com.roadguard.gps.data.FavoritesRepository
 import com.roadguard.gps.data.OfflineRegionPackage
@@ -243,6 +252,29 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     private val _subscriptionTier = MutableStateFlow(SubscriptionTier.FREE)
     val subscriptionTier: StateFlow<SubscriptionTier> = _subscriptionTier.asStateFlow()
 
+    private val _selectedBillingPeriod = MutableStateFlow(BillingPeriod.NONE)
+    val selectedBillingPeriod: StateFlow<BillingPeriod> = _selectedBillingPeriod.asStateFlow()
+
+    private val _subscriptionNotice = MutableStateFlow<String?>(null)
+    val subscriptionNotice: StateFlow<String?> = _subscriptionNotice.asStateFlow()
+
+    private val billingManager = RoadGuardBillingManager(
+        context = application,
+        onVerifiedEntitlementChanged = { verifiedTier, verifiedPeriod, purchaseToken, sourceNoteEs ->
+            applyAndSyncSubscription(
+                tier = verifiedTier,
+                period = verifiedPeriod,
+                syncBackend = true,
+                purchaseToken = purchaseToken,
+                noticeEs = sourceNoteEs.takeIf { it.isNotBlank() }
+            )
+        },
+        onPurchaseNotice = { notice ->
+            _subscriptionNotice.value = notice
+        }
+    )
+    val billingState: StateFlow<BillingUiState> = billingManager.billingState
+
     private val _communityReports = MutableStateFlow<List<CommunityReportUi>>(emptyList())
     val communityReports: StateFlow<List<CommunityReportUi>> = _communityReports.asStateFlow()
 
@@ -275,6 +307,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         observeLocationService()
         observeObd2Telemetry()
         loadInitialCatalog()
+        billingManager.startConnection()
     }
 
     fun updatePreferences(transform: (AlertPreferences) -> AlertPreferences) {
@@ -425,11 +458,17 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             favoritesRepository.recordRecentDestinationIfConsented(label, lat, lon)
             val activeVehicle = _vehicles.value.firstOrNull { it.id == _activeVehicleId.value }
+            val effectiveVehicle = if (hasEntitlement(FeatureKey.VEHICLE_RESTRICTIONS_ZBE)) {
+                activeVehicle
+            } else {
+                activeVehicle?.takeUnless { it.requiresHeavyOrZbeEntitlement() }
+            }
+            val canCompareMultiRoute = hasEntitlement(FeatureKey.MULTI_ROUTE_COMPARISON)
 
-            val compared = when (val res = apiClient.compareRoutes(origin, destination, activeVehicle)) {
+            val allCompared = when (val res = apiClient.compareRoutes(origin, destination, effectiveVehicle)) {
                 is RoadGuardApiClient.ApiResult.Success -> res.data.mapIndexed { idx, r ->
                     val km = r.distanceMeters / 1000.0
-                    val consL = activeVehicle?.consumptionLPer100Km
+                    val consL = effectiveVehicle?.consumptionLPer100Km
                     val estLabel = if (consL != null) {
                         val lit = (km * consL) / 100.0
                         String.format(Locale.US, "~%.1f L (orientativo)", lit).replace('.', ',')
@@ -483,7 +522,25 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
                         profileMode = r.profileMode
                     )
                 }
-                is RoadGuardApiClient.ApiResult.Error -> buildOfflineEstimatedRoutes(origin, destination, label, activeVehicle)
+                is RoadGuardApiClient.ApiResult.Error -> buildOfflineEstimatedRoutes(origin, destination, label, effectiveVehicle)
+            }
+
+            val compared = if (canCompareMultiRoute) {
+                allCompared
+            } else {
+                val core = allCompared.firstOrNull()?.let { primary ->
+                    listOf(
+                        primary.copy(
+                            label = "${primary.label} (Ruta núcleo FREE)",
+                            isSelected = true
+                        )
+                    )
+                } ?: emptyList()
+                if (!preserveSelection && allCompared.size > 1) {
+                    _subscriptionNotice.value =
+                        "Plan Gratis (FREE): mostrando 1 ruta núcleo. El comparador multi-ruta avanzado está disponible en Premium."
+                }
+                core
             }
 
             val chosen = if (preserveSelection) {
@@ -693,7 +750,12 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun selectVehicle(vehicleId: String) {
-        if (_vehicles.value.none { it.id == vehicleId }) return
+        val target = _vehicles.value.firstOrNull { it.id == vehicleId } ?: return
+        if (!hasEntitlement(FeatureKey.VEHICLE_RESTRICTIONS_ZBE) && target.requiresHeavyOrZbeEntitlement()) {
+            _subscriptionNotice.value =
+                "Los perfiles pesados (camión/gálibo/masa) y distintivos ZBE personalizados requieren el plan Premium (2,99 €/mes)."
+            return
+        }
         _activeVehicleId.value = vehicleId
         viewModelScope.launch {
             settingsRepository.setActiveVehicleId(vehicleId)
@@ -701,9 +763,29 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun addOrUpdateVehicle(profile: VehicleProfile) {
-        val updatedList = _vehicles.value.toMutableList().apply {
-            val idx = indexOfFirst { it.id == profile.id }
-            if (idx >= 0) set(idx, profile) else add(profile)
+        val currentList = _vehicles.value
+        val existingIdx = currentList.indexOfFirst { it.id == profile.id }
+        val isNewVehicle = existingIdx < 0
+        val tier = _subscriptionTier.value
+        val maxVehicles = EntitlementPolicy.maxVehicles(tier)
+
+        if (isNewVehicle && maxVehicles != null && currentList.size >= maxVehicles) {
+            _subscriptionNotice.value = if (tier == SubscriptionTier.FREE) {
+                "El plan Gratis (FREE) permite hasta 1 vehículo. Actualiza a Premium (3 vehículos) o Premium Plus (ilimitados)."
+            } else {
+                "El plan Premium permite hasta $maxVehicles vehículos. Actualiza a Premium Plus para gestionar vehículos ilimitados."
+            }
+            return
+        }
+
+        if (!hasEntitlement(FeatureKey.VEHICLE_RESTRICTIONS_ZBE) && profile.requiresHeavyOrZbeEntitlement()) {
+            _subscriptionNotice.value =
+                "Activar perfiles pesados (camión/furgoneta, gálibo/masa) o distintivo ZBE personalizado requiere el plan Premium (2,99 €/mes)."
+            return
+        }
+
+        val updatedList = currentList.toMutableList().apply {
+            if (existingIdx >= 0) set(existingIdx, profile) else add(profile)
         }
         _vehicles.value = updatedList
         if (profile.isDefault || _activeVehicleId.value.isBlank()) {
@@ -716,6 +798,11 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun downloadOfflineRegion(regionId: String) {
+        if (!hasEntitlement(FeatureKey.OFFLINE_REGIONS)) {
+            _subscriptionNotice.value =
+                "Los mapas offline verificados (gzip + SHA-256) requieren el plan Premium (2,99 €/mes o 24,99 €/año). La seguridad vial esencial en línea sigue 100 % desbloqueada."
+            return
+        }
         viewModelScope.launch {
             downloadingRegionIds.update { it + (regionId to 35) }
             delay(200L)
@@ -726,17 +813,53 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun setSubscriptionTier(tier: SubscriptionTier) {
-        _subscriptionTier.value = tier
+    fun setBillingPeriod(period: BillingPeriod) {
+        _selectedBillingPeriod.value = period
         viewModelScope.launch {
-            settingsRepository.setSubscriptionTier(tier)
-            val enforced = settingsRepository.updatePreferences { prefs ->
-                prefs.copy(
-                    enabledCategories = EntitlementPolicy.enforceSafetyBaseline(tier, prefs.enabledCategories)
+            settingsRepository.setBillingPeriod(period)
+        }
+    }
+
+    fun purchaseOrActivatePlan(activity: Activity?, tier: SubscriptionTier) {
+        val effectivePeriod = if (tier == SubscriptionTier.FREE) {
+            BillingPeriod.NONE
+        } else {
+            _selectedBillingPeriod.value.takeUnless { it == BillingPeriod.NONE } ?: BillingPeriod.MONTHLY
+        }
+        when (val outcome = billingManager.launchOrEvaluatePlan(activity, tier, effectivePeriod)) {
+            is BillingActionOutcome.ActivatedImmediately -> {
+                applyAndSyncSubscription(
+                    tier = outcome.tier,
+                    period = outcome.period,
+                    syncBackend = true,
+                    purchaseToken = null,
+                    noticeEs = outcome.noticeEs
                 )
             }
-            _uiState.update { it.copy(preferences = enforced) }
+            is BillingActionOutcome.BillingFlowLaunched -> {
+                _subscriptionNotice.value = outcome.noticeEs
+            }
+            is BillingActionOutcome.RequiresVerifiedPurchase -> {
+                _subscriptionNotice.value = outcome.noticeEs
+            }
         }
+    }
+
+    fun restorePurchases() {
+        _subscriptionNotice.value = "Consultando suscripciones activas en Google Play Billing…"
+        billingManager.restorePurchases()
+    }
+
+    fun clearSubscriptionNotice() {
+        _subscriptionNotice.value = null
+    }
+
+    fun hasEntitlement(feature: FeatureKey): Boolean {
+        return EntitlementPolicy.isFeatureEnabled(_subscriptionTier.value, feature)
+    }
+
+    fun setSubscriptionTier(tier: SubscriptionTier) {
+        purchaseOrActivatePlan(activity = null, tier = tier)
     }
 
     fun updateRoadAiSummary(summary: String) {
@@ -746,8 +869,11 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun connectObd2ReadOnly(deviceAddress: String) {
-        if (EntitlementPolicy.isFeatureEnabled(_subscriptionTier.value, FeatureKey.OBD2_TELEMETRY)) {
+        if (hasEntitlement(FeatureKey.OBD2_TELEMETRY)) {
             obd2Service.startPassivePolling(deviceAddress)
+        } else {
+            _subscriptionNotice.value =
+                "La telemetría pasiva OBD-II Bluetooth solo lectura requiere el plan Premium Plus (5,99 €/mes o 49,99 €/año)."
         }
     }
 
@@ -790,6 +916,11 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             settingsRepository.subscriptionTierFlow.collect { tier ->
                 _subscriptionTier.value = tier
+            }
+        }
+        viewModelScope.launch {
+            settingsRepository.billingPeriodFlow.collect { period ->
+                _selectedBillingPeriod.value = period
             }
         }
         viewModelScope.launch {
@@ -898,6 +1029,7 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
             _uiState.update { it.copy(isOnline = online) }
             if (online) {
                 syncFromBackend(DEFAULT_MADRID_CENTER)
+                syncSubscriptionWithBackend()
             } else {
                 _nearbyServices.value = DEMO_NEARBY_SERVICES
                 _communityReports.value = DEMO_COMMUNITY_REPORTS
@@ -1122,14 +1254,18 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
             announceManeuverIfNeeded(tbt, prefs)
         }
 
-        val rawPredict = predictEngine.evaluateCorridor(
-            vehiclePosition = position,
-            currentSpeedKmh = speedKmh,
-            routePolyline = analysisPolyline,
-            segmentHints = segmentHints,
-            roadElements = elements
-        )
-        _predictEvents.value = rawPredict.map { it.toUiItem() }
+        if (hasEntitlement(FeatureKey.PREDICT_CORRIDOR)) {
+            val rawPredict = predictEngine.evaluateCorridor(
+                vehiclePosition = position,
+                currentSpeedKmh = speedKmh,
+                routePolyline = analysisPolyline,
+                segmentHints = segmentHints,
+                roadElements = elements
+            )
+            _predictEvents.value = rawPredict.map { it.toUiItem() }
+        } else {
+            _predictEvents.value = emptyList()
+        }
 
         val previewAlerts = alertFilterEngine.evaluate(
             elements = elements,
@@ -1507,8 +1643,127 @@ class NavigationViewModel(application: Application) : AndroidViewModel(applicati
         return fmt.format(Date())
     }
 
+    private fun applyAndSyncSubscription(
+        tier: SubscriptionTier,
+        period: BillingPeriod,
+        syncBackend: Boolean,
+        purchaseToken: String?,
+        noticeEs: String?
+    ) {
+        val normalizedPeriod = if (tier == SubscriptionTier.FREE) {
+            BillingPeriod.NONE
+        } else {
+            period.takeUnless { it == BillingPeriod.NONE } ?: BillingPeriod.MONTHLY
+        }
+        val previousTier = _subscriptionTier.value
+        val previousPeriod = _selectedBillingPeriod.value
+
+        _subscriptionTier.value = tier
+        if (tier == SubscriptionTier.FREE || period != BillingPeriod.NONE) {
+            _selectedBillingPeriod.value = normalizedPeriod
+        }
+        if (!noticeEs.isNullOrBlank()) {
+            _subscriptionNotice.value = noticeEs
+        }
+
+        if (!EntitlementPolicy.isFeatureEnabled(tier, FeatureKey.PREDICT_CORRIDOR)) {
+            _predictEvents.value = emptyList()
+        }
+        if (!EntitlementPolicy.isFeatureEnabled(tier, FeatureKey.OBD2_TELEMETRY)) {
+            obd2Service.stop()
+        }
+        if (!EntitlementPolicy.isFeatureEnabled(tier, FeatureKey.VEHICLE_RESTRICTIONS_ZBE)) {
+            val active = _vehicles.value.firstOrNull { it.id == _activeVehicleId.value }
+            if (active != null && active.requiresHeavyOrZbeEntitlement()) {
+                val fallback = _vehicles.value.firstOrNull { !it.requiresHeavyOrZbeEntitlement() }
+                    ?: RoadGuardSettingsRepository.DEFAULT_VEHICLES.first()
+                _activeVehicleId.value = fallback.id
+                viewModelScope.launch {
+                    settingsRepository.setActiveVehicleId(fallback.id)
+                }
+            }
+        }
+
+        val stateChanged = previousTier != tier || previousPeriod != normalizedPeriod
+        viewModelScope.launch {
+            settingsRepository.setSubscription(tier, normalizedPeriod)
+            val enforced = settingsRepository.updatePreferences { prefs ->
+                prefs.copy(
+                    enabledCategories = EntitlementPolicy.enforceSafetyBaseline(tier, prefs.enabledCategories)
+                )
+            }
+            _uiState.update { it.copy(preferences = enforced) }
+
+            if (syncBackend && (stateChanged || !purchaseToken.isNullOrBlank() || !noticeEs.isNullOrBlank())) {
+                val productId = SubscriptionCatalog.productIdFor(tier, normalizedPeriod)
+                apiClient.updateSubscription(
+                    userId = localUserId,
+                    tier = tier,
+                    billingPeriod = normalizedPeriod,
+                    status = "ACTIVE",
+                    productId = productId,
+                    purchaseToken = purchaseToken
+                )
+            }
+        }
+    }
+
+    private suspend fun syncSubscriptionWithBackend() {
+        val remoteRes = apiClient.fetchSubscription(localUserId)
+        if (remoteRes !is RoadGuardApiClient.ApiResult.Success) return
+        val remote = remoteRes.data
+        val currentLocalTier = _subscriptionTier.value
+
+        if (billingManager.hasVerifiedStorePurchase()) {
+            if (remote.effectiveTier != currentLocalTier) {
+                val period = _selectedBillingPeriod.value.takeUnless { it == BillingPeriod.NONE }
+                    ?: BillingPeriod.MONTHLY
+                apiClient.updateSubscription(
+                    userId = localUserId,
+                    tier = currentLocalTier,
+                    billingPeriod = period,
+                    status = "ACTIVE",
+                    productId = SubscriptionCatalog.productIdFor(currentLocalTier, period)
+                )
+            }
+            return
+        }
+
+        if (BuildConfig.DEBUG) {
+            if (currentLocalTier == SubscriptionTier.FREE && remote.effectiveTier != SubscriptionTier.FREE) {
+                val period = remote.billingPeriod.takeUnless { it == BillingPeriod.NONE }
+                    ?: BillingPeriod.MONTHLY
+                applyAndSyncSubscription(
+                    tier = remote.effectiveTier,
+                    period = period,
+                    syncBackend = false,
+                    purchaseToken = null,
+                    noticeEs = null
+                )
+            } else if (currentLocalTier != SubscriptionTier.FREE && remote.effectiveTier != currentLocalTier) {
+                val period = _selectedBillingPeriod.value.takeUnless { it == BillingPeriod.NONE }
+                    ?: BillingPeriod.MONTHLY
+                apiClient.updateSubscription(
+                    userId = localUserId,
+                    tier = currentLocalTier,
+                    billingPeriod = period,
+                    status = "ACTIVE",
+                    productId = SubscriptionCatalog.productIdFor(currentLocalTier, period)
+                )
+            }
+        }
+    }
+
+    private fun VehicleProfile.requiresHeavyOrZbeEntitlement(): Boolean {
+        return type == VehicleType.TRUCK ||
+            hasHeavyVehicleDimensions() ||
+            lengthMeters > 6.0 ||
+            zbeBadge != ZbeBadge.C
+    }
+
     override fun onCleared() {
         demoJob?.cancel()
+        billingManager.destroy()
         voiceEngine.shutdown()
         obd2Service.shutdown()
         super.onCleared()
